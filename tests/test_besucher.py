@@ -27,7 +27,7 @@ def gesendet(monkeypatch):
         anfragen.append(req)
         return _Antwort(b"{}")
 
-    monkeypatch.setattr(api.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(api._OPENER, "open", urlopen)
     return anfragen
 
 

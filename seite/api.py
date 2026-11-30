@@ -61,6 +61,17 @@ class Response:
 STREAM_CHUNK = 64 * 1024
 
 
+class _OhneWeiterleitung(urllib.request.HTTPRedirectHandler):
+    """Weiterleitungen nicht folgen: Sie trügen die Kopfzeilen (Vorschau, Besucher) an eine
+    andere Adresse (Sicherheitsprüfung 29.11.2026, WEB-L03). Eine 3xx-Antwort gilt als Fehler."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_OhneWeiterleitung)
+
+
 def _chunks(res, length: int):
     """Inhalt einer offenen Antwort in Stücken, höchstens ``length`` Bytes; schließt sie."""
     try:
@@ -104,7 +115,7 @@ def _request(
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=body, headers=headers, method=method)  # noqa: S310
     try:
-        res = urllib.request.urlopen(req, timeout=settings.API_TIMEOUT)  # noqa: S310
+        res = _OPENER.open(req, timeout=settings.API_TIMEOUT)
         ctype = res.headers.get("Content-Type", "")
         try:
             length = int(res.headers.get("Content-Length") or 0)

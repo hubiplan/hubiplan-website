@@ -58,8 +58,10 @@ def test_vorschau(client, hubiplan, settings):
     assert "Vorschau beenden" in html
     assert "Max Muster" in html
     assert r["Cache-Control"] == "private, no-store"
-    # Kontaktformular in der Vorschau trägt die Vorschau-Sitzung
-    assert f'data-vorschau="{hubiplan.preview_session}"' in text(client.get("/kontakt/"))
+    # Kontaktformular in der Vorschau: Senden über die Seite, Sitzung nicht im HTML (WEB-L01)
+    kontakt = text(client.get("/kontakt/"))
+    assert 'data-lokal="/kontakt/senden/"' in kontakt
+    assert hubiplan.preview_session not in kontakt
     # Bilder in der Vorschau
     r = client.get("/medien/a/images/festbild1/")
     assert r.content == PNG

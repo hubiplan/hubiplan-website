@@ -51,3 +51,11 @@ def test_wochenansicht(client, belegung):
 def test_ohne_baustein_nicht_da(client, belegung):
     belegung.info["blocks"]["bookings"] = False
     assert client.get("/belegung/").status_code == 404
+
+
+def test_kalenderadresse_nur_http(client, belegung):
+    # Sicherheitsprüfung 29.11.2026, WEB-L02
+    belegung.antworten["bookings/?start=2026-11-02"]["ics_url"] = "javascript:alert(1)"
+    html = text(client.get("/belegung/?ab=2026-11-04"))
+    assert "javascript:" not in html
+    assert "webcal://" not in html

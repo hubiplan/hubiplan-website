@@ -8,7 +8,7 @@
 {% if recipient %}
 <form id="kontakt" class="formular" method="post" action="{{ post_url }}" novalidate
       data-ziel="{{ post_url }}" data-token="{{ challenge.token }}" data-salz="{{ challenge.salt }}"
-      data-schwierigkeit="{{ challenge.difficulty }}" data-vorschau="{{ preview_session }}"
+      data-schwierigkeit="{{ challenge.difficulty }}" data-lokal="{{ send_url }}"
       data-neu="{% url 'kontakt_pruefung' %}" data-anrede="{{ anrede }}">
   {% if anrede == "du" %}<p>{% blocktranslate with name=recipient.name %}Schreib uns. Die Nachricht geht per E-Mail an {{ name }}, die Antwort kommt an deine E-Mail-Adresse.{% endblocktranslate %}</p>
   {% else %}<p>{% blocktranslate with name=recipient.name %}Schreiben Sie uns. Die Nachricht geht per E-Mail an {{ name }}; die Antwort kommt an Ihre E-Mail-Adresse.{% endblocktranslate %}</p>{% endif %}

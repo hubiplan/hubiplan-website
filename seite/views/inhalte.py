@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import re
 from urllib.parse import quote
 
 from django.conf import settings
 from django.http import (
+    HttpResponse,
     HttpResponseRedirect,
     JsonResponse,
 )
@@ -14,7 +16,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
 from .. import api, markdown
 from ..site import (
@@ -229,7 +231,9 @@ def contact(request, site: Site):
             ),
             "challenge": data.get("challenge", {}),
             "post_url": f"{settings.HUBIPLAN_PUBLIC_URL}{api.PREFIX}{site.key}/contact/",
-            "preview_session": site.preview if site.is_preview else "",
+            # In der Vorschau über diese Seite senden: Der Vorschau-Schlüssel bleibt im
+            # HttpOnly-Cookie und steht nicht im HTML (Sicherheitsprüfung 29.11.2026, WEB-L01)
+            "send_url": reverse("kontakt_senden") if site.is_preview else "",
             "kasten": _contact_box(site),
             "angaben": _contact_details(site),
         },
@@ -266,6 +270,33 @@ def join(request, site: Site):
             "einheiten_links": units,
         },
     )
+
+
+# Größer ist keine Nachricht aus dem Formular (HUBIplan begrenzt die Felder selbst)
+MAX_CONTACT_BYTES = 64 * 1024
+
+
+@require_POST
+@site_view()
+def contact_send(request, site: Site):
+    """Kontaktformular in der Vorschau an HUBIplan weiterreichen, mit dem Vorschau-Schlüssel
+    aus dem Cookie (WEB-L01). Ohne Vorschau sendet der Browser direkt an HUBIplan."""
+    if not site.block("contact") or not site.is_preview:
+        raise api.NotFound()
+    if len(request.body) > MAX_CONTACT_BYTES:
+        return JsonResponse({}, status=400)
+    try:
+        data = json.loads(request.body or b"{}")
+    except ValueError:
+        return JsonResponse({}, status=400)
+    if not isinstance(data, dict):
+        return JsonResponse({}, status=400)
+    res = api.post(site.key, "contact/", data, preview=site.preview)
+    response = HttpResponse(
+        res.body, status=res.status, content_type=res.content_type or "application/json"
+    )
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 @require_GET

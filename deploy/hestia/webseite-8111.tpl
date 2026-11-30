@@ -26,11 +26,11 @@ server {
 	# Vorschau-Link mit Schlüssel in der Adresse nicht protokollieren (WEB-M04)
 	location ~ ^/vorschau/?$ {
 		access_log off;
-		return 301 https://$host$request_uri;
+		return 301 https://%domain_idn%$request_uri;
 	}
 
 	location / {
-		return 301 https://$host$request_uri;
+		return 301 https://%domain_idn%$request_uri;
 	}
 
 	include %home%/%user%/conf/web/%domain%/nginx.conf_*;
