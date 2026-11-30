@@ -614,6 +614,9 @@ def test_medien(client, hubiplan, path):
         "/medien/a/contact/",
         "/medien/m/../settings.py",
         "/medien/m/geheim.txt",
+        # Nur Logos, Symbole und Homepage-Bilder (WEB-M01)
+        "/medien/m/andere/bild.png",
+        "/medien/m/website/7/bild.png",
         "/medien/x/images/abcd/",
     ],
 )
