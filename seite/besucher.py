@@ -70,12 +70,14 @@ def vom_proxy(request) -> bool:
     Hinter HestiaCP lauscht der Dienst auf einem lokalen Port, den auf einem geteilten Server
     auch Nachbardienste erreichen. Sie könnten sonst je Aufruf eine andere Adresse vorgeben
     und so jede Grenze je Besucher umgehen oder fremde Adressen aussperren lassen
-    (Gesamtaudit 13.11. S-05). Ohne Einstellung (Entwicklung, Tests) gilt jede Anfrage.
+    (Gesamtaudit 13.11. S-05). Ohne Einstellung gilt jede Anfrage nur, solange der Dienst
+    nicht an einem Port des Servers lauscht (nur im Docker-Netz, Testserver) oder DEBUG an ist;
+    hinter HestiaCP ohne Kopfwert nie (Sicherheitsprüfung 29.11.2026, WEB-M03).
     """
     geheim = getattr(settings, "PROXY_GEHEIM", "")
     namen = getattr(settings, "PROXY_HOSTS", None) or []
     if not geheim and not namen:
-        return True
+        return bool(settings.DEBUG) or not getattr(settings, "HINTER_PROXY", False)
     if geheim and hmac.compare_digest(request.META.get(PROXY_HEADER, "").encode(), geheim.encode()):
         return True
     verbindung = request.META.get("REMOTE_ADDR", "")

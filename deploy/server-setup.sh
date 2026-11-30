@@ -45,6 +45,12 @@ PROJEKT=${PROJEKT:-$(basename "$ZIEL")}
 COMPOSE="docker compose -p $PROJEKT"
 if grep -q '^WEBSITE_HINTER_PROXY=1' .env; then
     COMPOSE="$COMPOSE -f docker-compose.yml -f docker-compose.proxy.yml"
+    # Ohne Kopfwert glaubt die Webseite keiner X-Forwarded-For mehr; alle Besucher zählen dann
+    # als einer (Sicherheitsprüfung 29.11.2026, WEB-M03)
+    if ! grep -q '^HUBIPLAN_PROXY_GEHEIM=.' .env; then
+        echo "WARNUNG: HUBIPLAN_PROXY_GEHEIM fehlt in .env. Bitte deploy/hestia/proxy-geheim.sh ausführen," >&2
+        echo "         sonst gelten Grenzen je Besucher für alle Besucher gemeinsam." >&2
+    fi
 fi
 IMG=$($COMPOSE config --images | head -n 1)
 

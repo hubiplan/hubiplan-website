@@ -97,3 +97,17 @@ def test_vertrauter_container_ohne_kopfwert(gesendet, settings):
     assert seen == "203.0.113.7"
     seen = _mit_besucher(HTTP_X_FORWARDED_FOR="203.0.113.7", REMOTE_ADDR="172.18.0.9")
     assert seen == "172.18.0.9"
+
+
+def test_hinter_hestia_ohne_kopfwert_gilt_die_kopfzeile_nicht(gesendet, settings):
+    """Sicherheitsprüfung 29.11.2026, WEB-M03: am lokalen Port ohne Einstellung nicht offen."""
+    settings.PROXY_GEHEIM = ""
+    settings.PROXY_HOSTS = []
+    settings.DEBUG = False
+    settings.HINTER_PROXY = True
+    seen = _mit_besucher(HTTP_X_FORWARDED_FOR="203.0.113.7", REMOTE_ADDR="127.0.0.1")
+    assert seen == "127.0.0.1"
+    # Nur im Docker-Netz hinter Caddy (Testserver): wie bisher
+    settings.HINTER_PROXY = False
+    seen = _mit_besucher(HTTP_X_FORWARDED_FOR="203.0.113.7", REMOTE_ADDR="172.18.0.5")
+    assert seen == "203.0.113.7"

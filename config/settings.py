@@ -30,8 +30,10 @@ ALLOWED_HOSTS = [
 # jeder Prozess erreicht. Die Besucheradresse aus X-Forwarded-For gilt deshalb nur, wenn die
 # Anfrage den geheimen Kopfwert des nginx trägt (derselbe wie für HUBIplan,
 # hubiplan/deploy/hestia/proxy-geheim.sh) oder von einem vertrauten Container kommt (Caddy von
-# HUBIplan, Dienst „web“). Ist beides leer (Entwicklung, Tests), gilt die Kopfzeile immer
-# (Gesamtaudit 13.11. S-05; seite/besucher.py).
+# HUBIplan, Dienst „web“). Ist beides leer, gilt die Kopfzeile nur, wenn der Dienst nicht an
+# einem Port des Servers lauscht (nur im Docker-Netz hinter Caddy) oder DEBUG an ist
+# (Gesamtaudit 13.11. S-05; Sicherheitsprüfung 29.11.2026, WEB-M03; seite/besucher.py).
+HINTER_PROXY = os.environ.get("WEBSITE_HINTER_PROXY", "").strip() == "1"
 PROXY_GEHEIM = os.environ.get("HUBIPLAN_PROXY_GEHEIM", "").strip()
 PROXY_HOSTS = [h.strip() for h in os.environ.get("WEBSITE_PROXY_HOSTS", "").split(",") if h.strip()]
 

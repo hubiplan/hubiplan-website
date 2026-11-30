@@ -640,6 +640,12 @@ def test_vorschau_ohne_schraegstrich(client, hubiplan):
     assert r.cookies["vorschau"].value == hubiplan.preview_session
 
 
+def test_vorschau_antworten_nie_im_zwischenspeicher(client, hubiplan):
+    """Sicherheitsprüfung 29.11.2026, WEB-M04: Auch Fehlerseiten tragen den Schlüssel."""
+    for adresse in ("/vorschau/?schluessel=gut", "/vorschau/?schluessel=falsch", "/vorschau/"):
+        assert client.get(adresse)["Cache-Control"] == "private, no-store"
+
+
 def test_unter_pfad(client, hubiplan, settings):
     """Testserver: Seite unter /webseite (Caddy entfernt den Pfad vor dem Weiterleiten)."""
     from django.urls import set_script_prefix

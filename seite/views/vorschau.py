@@ -35,7 +35,17 @@ VORLAGE_GEPRUEFT = datetime.date(2026, 11, 17)
 
 @require_GET
 def preview(request):
-    """Vorschau-Schlüssel aus HUBIplan gegen ein Vorschau-Cookie tauschen."""
+    """Vorschau-Schlüssel aus HUBIplan gegen ein Vorschau-Cookie tauschen.
+
+    Keine Antwort darf zwischengespeichert werden, auch die Fehlerseiten nicht: Die Adresse
+    trägt den Schlüssel (Sicherheitsprüfung 29.11.2026, WEB-M04).
+    """
+    response = _preview(request)
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+def _preview(request):
     token = request.GET.get("schluessel", "")
     if not token or len(token) > 500:
         return error_page(request, 400, _("Vorschau"), _("Der Vorschau-Link ist unvollständig."))
