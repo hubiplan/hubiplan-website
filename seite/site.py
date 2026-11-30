@@ -572,10 +572,12 @@ PREVIEW_CONFIRM_SECONDS = 60
 PREVIEW_CHECKS_PER_MINUTE = 20
 
 
-def _preview_key(preview: str) -> str:
+def _preview_key(key: str, preview: str) -> str:
+    """Bestätigung je Verein: Ein Vorschau-Cookie von Verein A gilt nie für Verein B
+    (Sicherheitsprüfung 29.11.2026, WEB-M02)."""
     import hashlib
 
-    return "vorschau-ok:" + hashlib.sha256(preview.encode()).hexdigest()[:40]
+    return "vorschau-ok:" + hashlib.sha256(f"{key}\x00{preview}".encode()).hexdigest()[:40]
 
 
 def _may_check(request) -> bool:
@@ -599,7 +601,7 @@ def confirmed_preview(request, key: str) -> str | None:
     preview = preview_session(request)
     if not preview:
         return None
-    known = cache.get(_preview_key(preview))
+    known = cache.get(_preview_key(key, preview))
     if known is not None:
         return preview if known else None
     if not _may_check(request):
@@ -609,7 +611,7 @@ def confirmed_preview(request, key: str) -> str | None:
     except (api.NotFound, api.Unavailable, api.Maintenance):
         return None
     ok = bool(info.get("preview"))
-    cache.set(_preview_key(preview), ok, PREVIEW_CONFIRM_SECONDS)
+    cache.set(_preview_key(key, preview), ok, PREVIEW_CONFIRM_SECONDS)
     return preview if ok else None
 
 
@@ -620,7 +622,7 @@ def load(request) -> Site:
     key = api.resolve(host_of(request))
     preview = preview_session(request)
     if preview:
-        known = cache.get(_preview_key(preview))
+        known = cache.get(_preview_key(key, preview))
         if known is False or (known is None and not _may_check(request)):
             preview = None  # wie ein Besucher: mit Zwischenspeicher
     design = request.COOKIES.get(DESIGN_COOKIE) if preview else None
@@ -634,7 +636,7 @@ def load(request) -> Site:
         )
     if preview:
         ok = bool(info.get("preview"))
-        cache.set(_preview_key(preview), ok, PREVIEW_CONFIRM_SECONDS)
+        cache.set(_preview_key(key, preview), ok, PREVIEW_CONFIRM_SECONDS)
         if not ok:
             # HUBIplan kennt die Sitzung nicht: öffentliche Sicht, ab jetzt gecacht
             preview, design = None, None

@@ -6,7 +6,7 @@
 # Aufgebaut nach den Standardvorlagen von HestiaCP 1.9.4                  #
 # (nginx-Vorlagen, github.com/hestiacp/hestiacp, Commit aae8b2b),         #
 # GPL-3.0; von Ralf Philipsen geändert für die Vereinswebseite ab        #
-# Oktober 2026, letzte Änderung 2026-11-01 (bei jeder Änderung anpassen,  #
+# Oktober 2026, letzte Änderung 2026-11-30 (bei jeder Änderung anpassen,  #
 # GPL § 5a). Diese Datei steht daher unter der GPL-3.0; Volltext in       #
 # LICENSE-GPL-3.0.txt daneben, Einordnung in docs/lizenzen.md.            #
 #=========================================================================#
@@ -21,6 +21,12 @@ server {
 	location ~ /\.(?!well-known\/|file) {
 		deny all;
 		return 404;
+	}
+
+	# Vorschau-Link mit Schlüssel in der Adresse nicht protokollieren (WEB-M04)
+	location ~ ^/vorschau/?$ {
+		access_log off;
+		return 301 https://$host$request_uri;
 	}
 
 	location / {
