@@ -12,7 +12,16 @@ from .aufbau import _look
 from .beitraege import has_posts, news, news_post, press
 from .dateien import STREAM_FROM, design_css, design_export, favicon, health, media, robots
 from .ergebnisse import result, result_series, result_table, result_version, results
-from .inhalte import _search_url, contact, contact_challenge, event_page, join, page, search
+from .inhalte import (
+    _search_url,
+    contact,
+    contact_challenge,
+    contact_send,
+    event_page,
+    join,
+    page,
+    search,
+)
 from .rahmen import not_found
 from .rechtliches import accessibility, imprint, privacy
 from .startseite import start
@@ -48,6 +57,7 @@ __all__ = [
     "chronicle",
     "contact",
     "contact_challenge",
+    "contact_send",
     "design_css",
     "design_export",
     "dignity",

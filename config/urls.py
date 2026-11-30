@@ -62,6 +62,7 @@ urlpatterns = [
     path("kontakt/", views.contact, name="kontakt"),
     path("mitglied-werden/", views.join, name="mitglied_werden"),
     path("kontakt/pruefung/", views.contact_challenge, name="kontakt_pruefung"),
+    path("kontakt/senden/", views.contact_send, name="kontakt_senden"),
     path("impressum/", views.imprint, name="impressum"),
     path("datenschutz/", views.privacy, name="datenschutz"),
     path("barrierefreiheit/", views.accessibility, name="barrierefreiheit"),

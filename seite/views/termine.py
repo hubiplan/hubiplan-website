@@ -18,6 +18,7 @@ from django.views.decorators.http import require_GET
 
 from .. import api
 from ..daten import Termin
+from ..hilfen.anzeige import web_ziel
 from ..site import (
     Site,
 )
@@ -249,7 +250,8 @@ def bookings(request, site: Site):
                         "ganztags": row.get("all_day", False),
                     }
                 )
-    ics = data.get("ics_url")
+    # Nur http(s) als Kalenderadresse (Sicherheitsprüfung 29.11.2026, WEB-L02)
+    ics = web_ziel(data.get("ics_url") or "")
     return _page(
         request,
         "seite/belegung.html",

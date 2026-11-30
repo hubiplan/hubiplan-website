@@ -98,7 +98,7 @@ def test_interner_aufruf_setzt_host(monkeypatch, settings):
         seen["url"] = req.full_url
         return Antwort()
 
-    monkeypatch.setattr(api.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(api._OPENER, "open", urlopen)
     settings.HUBIPLAN_HOST = "hubiplan.example"
     api._request("GET", "/api/public/site/v1/x/", preview="abc")
     assert seen["url"] == "http://backend:8000/api/public/site/v1/x/"

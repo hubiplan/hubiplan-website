@@ -173,14 +173,15 @@
         nonce: nonce
       };
       var kopf = { "Content-Type": "application/json" };
-      if (form.dataset.vorschau) kopf["X-Preview-Session"] = form.dataset.vorschau;
+      // Vorschau: über diese Seite (Cookie bleibt hier), sonst direkt an HUBIplan
+      var lokal = form.dataset.lokal;
       zeige(t("Nachricht wird gesendet …"));
-      var res = await fetch(form.dataset.ziel, {
+      var res = await fetch(lokal || form.dataset.ziel, {
         method: "POST",
         headers: kopf,
         body: JSON.stringify(daten),
-        credentials: "omit",
-        mode: "cors"
+        credentials: lokal ? "same-origin" : "omit",
+        mode: lokal ? "same-origin" : "cors"
       });
       if (res.ok) {
         var an = document.getElementById("k-an");

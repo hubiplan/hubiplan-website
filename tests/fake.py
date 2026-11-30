@@ -513,6 +513,8 @@ class FakeHubiplan:
                         }
                     )
                 return self.json({"detail": "ungültig"}, 403)
+            if rest == "contact/":
+                return self.json({"ok": True}, 201)
             return self.json({}, 405)
         hidden = self.maintenance and not ok_preview
         if rest.startswith("design/") and rest.endswith("/"):

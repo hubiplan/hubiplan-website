@@ -525,7 +525,7 @@ def test_kontakt(client, hubiplan):
     assert r["Cache-Control"] == "private, no-store"
     assert f'data-ziel="https://hubiplan.example/api/public/site/v1/{KEY}/contact/"' in html
     assert 'data-salz="salz"' in html
-    assert 'data-vorschau=""' in html
+    assert 'data-lokal=""' in html
     # Feste Vorauswahl statt Auswahlfeld (Ralf 31.10.)
     assert "<select" not in html
     assert f'name="recipient" value="{"r1" * 10}"' in html

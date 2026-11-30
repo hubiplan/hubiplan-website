@@ -148,6 +148,15 @@ def web_ziel(url: str) -> str:
 
 
 @register.filter
+def prozent(value) -> int:
+    """Ganze Zahl von 0 bis 100 für Breiten in ``style`` (WEB-L02): nie ungeprüft aus den Daten."""
+    try:
+        return max(0, min(100, int(float(value))))
+    except (TypeError, ValueError):
+        return 0
+
+
+@register.filter
 def web_anzeige(url: str) -> str:
     """Adresse zum Lesen: ohne https:// und ohne Schrägstrich am Ende."""
     text = (url or "").strip().split("://", 1)[-1]
