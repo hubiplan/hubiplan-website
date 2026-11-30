@@ -38,9 +38,7 @@ ALLOWED_API_FILES = re.compile(
 # Aus /media/ nur Logos, Symbole und Vorschaubilder von Homepages (Sicherheitsprüfung
 # 29.11.2026, WEB-M01): Der Weg fragt HUBIplan ohne Verein und ohne Wartungsprüfung ab und
 # darf daher nichts anderes zeigen.
-ALLOWED_MEDIA = re.compile(
-    r"^(?:logos|homepages|marke)/[A-Za-z0-9_\-/]{1,260}\.(png|jpe?g|webp)$"
-)
+ALLOWED_MEDIA = re.compile(r"^(?:logos|homepages|marke)/[A-Za-z0-9_\-/]{1,260}\.(png|jpe?g|webp)$")
 
 
 # Adressen, die sich bei jeder Änderung ändern: Logos mit Zeitstempel im Namen
