@@ -44,7 +44,8 @@ Veröffentlichen.
 - **Mitglied werden**: Einleitung, Mitgliedsarten mit Beitrag und Link zum
   Online-Mitgliedsantrag in HUBIplan (die Eingaben macht der Besucher dort, nicht auf der
   Webseite)
-- **Aktuelles**: eigene Beiträge des Vereins (mit eigener Seite und Archiv) und Beiträge von Instagram und Facebook, nach Datum gemischt
+- **Aktuelles**: eigene Beiträge des Vereins (mit eigener Seite und Archiv) und Beiträge von
+  Instagram und Facebook mit allen Bildern, Likes und Kommentaren, nach Datum gemischt
 - **Galerie** mit Albenübersicht, Unteralben und Bildern groß im Fenster mit Bildzähler;
   „Foto: …“ unter dem Bild und Bildnachweis im Impressum
 - **Vorstand und Ansprechpartner** mit Funktionsadressen und Ehrungen, als Personenkarten oder
@@ -52,7 +53,8 @@ Veröffentlichen.
 - **Untereinheiten** (z. B. Abteilungen oder Züge) mit eigenen Unterseiten aus Abschnitten und
   auf Wunsch eigenem Designpaket; der Pfad folgt der Bezeichnung in HUBIplan
 - **Terminkalender** als Liste oder Monatskalender, Filter je Untereinheit, Kalender-Abo fürs
-  Smartphone mit QR-Code; freigegebene Anhänge im Termin-Fenster
+  Smartphone mit QR-Code; freigegebene Anhänge im Termin-Fenster, bei Musikvereinen die
+  Auftrittsart
 - **Veranstaltungen mit Anmeldung**: eigene Seite unter `/veranstaltung/<adresse>/` mit
   Eckdaten, Preisen, freien Plätzen und Knopf zum Anmeldeformular in HUBIplan, auf Wunsch mit
   Menüpunkt bis zum Ende der Veranstaltung
@@ -70,7 +72,7 @@ Veröffentlichen.
 - **Impressum, Datenschutzhinweise und Erklärung zur Barrierefreiheit**, auch im
   Wartungsmodus erreichbar
 - **Wartungsmodus und Vorschau-Link** aus HUBIplan, Vorschau des Entwurfs auch im Rahmen in
-  HUBIplan; ist HUBIplan kurz nicht erreichbar (etwa beim Ausrollen) oder drosselt es einen
+  HUBIplan (auch über die Vereinsadresse der Einheit); ist HUBIplan kurz nicht erreichbar (etwa beim Ausrollen) oder drosselt es einen
   Besucher, zeigt die Seite den letzten guten Stand weiter
 - **Sprache je Webseite**: Deutsch (Standard) oder Englisch für alle festen Texte, Menü,
   Datumsangaben und Meldungen; Vereinsdaten (Namen, Texte, Bezeichnungen) bleiben, wie sie in
