@@ -550,10 +550,25 @@ def host_of(request) -> str:
     if settings.SITE_HOST_OVERRIDE:
         if request.COOKIES.get(PREVIEW_COOKIE):
             chosen = chosen_host(request.COOKIES.get(SITE_COOKIE))
-            if chosen:
+            if chosen and _chosen_confirmed(request, chosen):
                 return chosen
         return settings.SITE_HOST_OVERRIDE
     return request.get_host().split(":")[0].lower()
+
+
+def _chosen_confirmed(request, chosen: str) -> bool:
+    """Die per Cookie gewählte Webseite gilt nur, wenn HUBIplan die Vorschau-Sitzung für genau
+    diese Webseite bestätigt hat: Ein beliebiges Vorschau-Cookie wählt keine andere Webseite
+    (Sicherheitsprüfung 01.12.2026, WEB-M3). Je Anfrage nur einmal geprüft."""
+    known = getattr(request, "_vorschau_seite", None)
+    if known is not None and known[0] == chosen:
+        return known[1]
+    try:
+        ok = confirmed_preview(request, api.resolve(chosen)) is not None
+    except (api.NotFound, api.Unavailable):
+        ok = False
+    request._vorschau_seite = (chosen, ok)
+    return ok
 
 
 def preview_session(request) -> str | None:
@@ -580,16 +595,32 @@ def _preview_key(key: str, preview: str) -> str:
     return "vorschau-ok:" + hashlib.sha256(f"{key}\x00{preview}".encode()).hexdigest()[:40]
 
 
+def _netz(address: str) -> str:
+    """IPv6 zählt je /64-Netz: Ein Anschluss hat beliebig viele Adressen."""
+    import ipaddress
+
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return "unbekannt"
+    if ip.version == 6:
+        return str(ipaddress.ip_network(f"{ip}/64", strict=False).network_address)
+    return str(ip)
+
+
 def _may_check(request) -> bool:
-    from django.core.cache import cache
+    # Eigener kleiner Zähler-Speicher: Die Zähler verdrängen nie Ausfalldaten aus dem
+    # Zwischenspeicher der Seite (Sicherheitsprüfung 01.12.2026, WEB-M4)
+    from django.core.cache import caches
 
     from .besucher import adresse
 
-    ck = "vorschau-pruefen:" + (adresse(request) or "unbekannt")
-    if cache.add(ck, 1, 60):
+    counter = caches["zaehler"]
+    ck = "vorschau-pruefen:" + _netz(adresse(request))
+    if counter.add(ck, 1, 60):
         return True
     try:
-        return cache.incr(ck) <= PREVIEW_CHECKS_PER_MINUTE
+        return counter.incr(ck) <= PREVIEW_CHECKS_PER_MINUTE
     except ValueError:
         return True
 

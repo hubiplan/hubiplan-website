@@ -197,6 +197,12 @@ def events(request, site: Site):
     unit = request.GET.get("einheit") or None
     if unit and not re.fullmatch(r"[a-z0-9\-]{1,80}", unit):
         unit = None
+    known = site.info.get("units")
+    if unit and isinstance(known, list):
+        # Nur Einheiten dieser Webseite: Frei erfundene Werte füllten sonst den
+        # Zwischenspeicher (Sicherheitsprüfung 01.12.2026, WEB-M4)
+        if unit not in {u.get("slug") for u in known if isinstance(u, dict)}:
+            unit = None
     items = _upcoming(_events(site, unit))
     ics = _public_ics(site, unit)
     area = _area(site, "events")
@@ -218,16 +224,27 @@ def events(request, site: Site):
     )
 
 
+# Belegung: so weit zurück und voraus lässt sich blättern (Tage)
+BOOKINGS_BACK = -366
+BOOKINGS_AHEAD = 731
+
+
 @require_GET
 @site_view()
 def bookings(request, site: Site):
     """Belegung von Schützenhaus, Stand oder Material (nur „belegt“ bzw. öffentliche Zwecke)."""
     if not site.block("bookings"):
         raise api.NotFound()
+    today = timezone.localdate()
     try:
         start = datetime.date.fromisoformat(request.GET.get("ab") or "")
     except ValueError:
-        start = timezone.localdate()
+        start = today
+    # Nur ein überschaubarer Zeitraum: Beliebige Daten füllten den Zwischenspeicher, und
+    # Daten am Rand des Kalenders führten zu einem Fehler (Sicherheitsprüfung 01.12.2026,
+    # WEB-M4, WEB-M6)
+    if not BOOKINGS_BACK <= (start - today).days <= BOOKINGS_AHEAD:
+        start = today
     start -= datetime.timedelta(days=start.weekday())
     data = site.get(f"bookings/?start={start.isoformat()}")
     titles = {i["id"]: i["title"] for i in data.get("items", [])}

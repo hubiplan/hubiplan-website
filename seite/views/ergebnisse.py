@@ -28,6 +28,16 @@ OVERVIEW_SECONDS = 30
 TOKEN = re.compile(r"^[a-f0-9]{20}$")
 
 
+def _live(response, site: Site):
+    """Laufender Wettbewerb: jedes Mal neu fragen. Vorschau und Wartung behalten ihr
+    ``private, no-store`` (Sicherheitsprüfung 01.12.2026, WEB-M1)."""
+    if site.is_preview or site.maintenance:
+        response["Cache-Control"] = "private, no-store"
+    else:
+        response["Cache-Control"] = "no-cache"
+    return response
+
+
 def _results_on(site: Site) -> bool:
     return bool(site.info.get("results_url"))
 
@@ -86,7 +96,7 @@ def results(request, site: Site):
         },
     )
     if latest and not latest.get("final"):
-        response["Cache-Control"] = "no-cache"
+        _live(response, site)
     return response
 
 
@@ -116,7 +126,7 @@ def result(request, site: Site, kennung: str):
         return redirect
     response = _page(request, "seite/ergebnis.html", site, {"c": data})
     if not data.get("final"):
-        response["Cache-Control"] = "no-cache"
+        _live(response, site)
     return response
 
 
@@ -131,8 +141,7 @@ def result_table(request, site: Site, kennung: str):
         site,
         {"c": data, "embedded": request.GET.get("eingebettet") == "1"},
     )
-    response["Cache-Control"] = "no-cache"
-    return response
+    return _live(response, site)
 
 
 @require_GET
@@ -145,8 +154,9 @@ def result_version(request, site: Site, kennung: str):
     response = JsonResponse(
         {"version": str(stand.get("version", "")), "final": bool(stand.get("final"))}
     )
-    response["Cache-Control"] = "no-cache"
-    return response
+    if site.is_preview:
+        response["X-Robots-Tag"] = "noindex"
+    return _live(response, site)
 
 
 @require_GET

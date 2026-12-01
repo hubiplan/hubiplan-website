@@ -28,10 +28,12 @@ def hubiplan(monkeypatch, request):
     cache.clear()
     caches["bilder"].clear()
     caches["varianten"].clear()
+    caches["zaehler"].clear()
     yield fake
     cache.clear()
     caches["bilder"].clear()
     caches["varianten"].clear()
+    caches["zaehler"].clear()
     assert absichtlich or not neu, (
         "Die nachgebildete Schnittstelle weicht von HUBIplan ab (tests/schnittstelle.py): "
         + "; ".join(sorted(set(neu)))
