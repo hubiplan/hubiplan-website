@@ -151,6 +151,15 @@ else:
         },
     }
 
+# Zähler (z. B. Prüfungen unbekannter Vorschau-Sitzungen) getrennt von den Daten, damit viele
+# Zähler nie Ausfalldaten verdrängen; je Prozess, kurzlebig
+CACHES["zaehler"] = {
+    "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+    "LOCATION": "zaehler",
+    "TIMEOUT": 60,
+    "OPTIONS": {"MAX_ENTRIES": 2000},
+}
+
 LANGUAGE_CODE = "de"
 LANGUAGES = [("de", "Deutsch"), ("en", "English")]
 LOCALE_PATHS = [BASE_DIR / "locale"]

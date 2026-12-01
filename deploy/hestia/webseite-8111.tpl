@@ -6,7 +6,7 @@
 # Aufgebaut nach den Standardvorlagen von HestiaCP 1.9.4                  #
 # (nginx-Vorlagen, github.com/hestiacp/hestiacp, Commit aae8b2b),         #
 # GPL-3.0; von Ralf Philipsen geändert für die Vereinswebseite ab        #
-# Oktober 2026, letzte Änderung 2026-11-30 (bei jeder Änderung anpassen,  #
+# Oktober 2026, letzte Änderung 2026-12-01 (bei jeder Änderung anpassen,  #
 # GPL § 5a). Diese Datei steht daher unter der GPL-3.0; Volltext in       #
 # LICENSE-GPL-3.0.txt daneben, Einordnung in docs/lizenzen.md.            #
 #=========================================================================#
@@ -16,7 +16,9 @@ server {
 	server_name %domain_idn% %alias_idn%;
 	error_log   /var/log/%web_system%/domains/%domain%.error.log error;
 
-	include %home%/%user%/conf/web/%domain%/nginx.forcessl.conf*;
+	# Kein nginx.forcessl.conf hier: Dessen Umleitung auf Server-Ebene liefe vor
+	# „access_log off“ und schriebe den Vorschau-Schlüssel ins Protokoll. Die Blöcke unten
+	# leiten ohnehin alles auf HTTPS um (Sicherheitsprüfung 01.12.2026, WEB-M2).
 
 	location ~ /\.(?!well-known\/|file) {
 		deny all;

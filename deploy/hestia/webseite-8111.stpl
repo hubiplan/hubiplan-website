@@ -8,7 +8,7 @@
 # Aufgebaut nach den Standardvorlagen von HestiaCP 1.9.4                  #
 # (nginx-Vorlagen, github.com/hestiacp/hestiacp, Commit aae8b2b),         #
 # GPL-3.0; von Ralf Philipsen geändert für die Vereinswebseite ab        #
-# Oktober 2026, letzte Änderung 2026-11-30 (bei jeder Änderung anpassen,  #
+# Oktober 2026, letzte Änderung 2026-12-01 (bei jeder Änderung anpassen,  #
 # GPL § 5a). Diese Datei steht daher unter der GPL-3.0; Volltext in       #
 # LICENSE-GPL-3.0.txt daneben, Einordnung in docs/lizenzen.md.            #
 #=========================================================================#
@@ -25,16 +25,19 @@ server {
 
 	include %home%/%user%/conf/web/%domain%/nginx.hsts.conf*;
 
-	if ($host != %domain_idn%) {
-		return 301 https://%domain_idn%$request_uri;
-	}
-
 	client_max_body_size 1m;
+
+	# Die Umleitung von Nebenadressen auf die Hauptdomain steht in den Blöcken unten und nicht
+	# hier: Auf Server-Ebene liefe sie vor „access_log off“, und der Vorschau-Schlüssel käme
+	# bei einer Nebenadresse doch ins Protokoll (Sicherheitsprüfung 01.12.2026, WEB-M2).
 
 	# Der Vorschau-Link trägt den Schlüssel in der Adresse (?schluessel=…): nicht protokollieren
 	# (Sicherheitsprüfung 29.11.2026, WEB-M04)
 	location ~ ^/vorschau/?$ {
 		access_log off;
+		if ($host != %domain_idn%) {
+			return 301 https://%domain_idn%$request_uri;
+		}
 		proxy_pass http://127.0.0.1:8111;
 		proxy_http_version 1.1;
 		proxy_set_header Host $host;
@@ -46,6 +49,9 @@ server {
 	}
 
 	location / {
+		if ($host != %domain_idn%) {
+			return 301 https://%domain_idn%$request_uri;
+		}
 		proxy_pass http://127.0.0.1:8111;
 		proxy_http_version 1.1;
 		proxy_set_header Host $host;
