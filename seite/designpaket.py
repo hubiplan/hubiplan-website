@@ -26,15 +26,8 @@ log = logging.getLogger(__name__)
 FORMAT = "hubiplan-designpaket"
 VERSION = 1
 MAX_CSS_BYTES = 64 * 1024
-MAX_TEMPLATE_BYTES = 64 * 1024
 KEY = re.compile(r"^[a-z][a-z0-9-]{1,30}$")
 
-# Vorlagen, die ein Paket ersetzen darf (Name im Paket → Vorlage der Webseite)
-TEMPLATES = {
-    "vorlagen/kopf.html": "seite/kopf.html",
-    "vorlagen/fuss.html": "seite/fuss.html",
-    "vorlagen/start.html": "seite/start.html",
-}
 
 FORBIDDEN_CSS = [
     re.compile(p, re.I)
@@ -58,11 +51,6 @@ def css_ok(text) -> bool:
         and len(text.encode()) <= MAX_CSS_BYTES
         and not any(p.search(text) for p in FORBIDDEN_CSS)
     )
-
-
-def template_ok(text) -> bool:
-    """Imported template source is never executable (including conditional output)."""
-    return False
 
 
 # --- Eingespielte Pakete zeichnen --------------------------------------------
@@ -130,23 +118,6 @@ def builtin_css(key: str) -> str:
         with open(path, encoding="utf-8") as fh:
             return fh.read()
     return "/* Keine Abweichungen von seite.css (Grundgestaltung aller Designs). */\n"
-
-
-def builtin_templates(key: str) -> dict[str, str]:
-    """Vorlagen, die ein Standarddesign selbst mitbringt (seite/designs/<schlüssel>/…)."""
-    from django.template import TemplateDoesNotExist
-    from django.template.loader import get_template
-
-    result = {}
-    for zip_name, target in TEMPLATES.items():
-        name = target.replace("seite/", f"seite/designs/{key}/", 1)
-        try:
-            origin = get_template(name).origin
-        except TemplateDoesNotExist:
-            continue
-        with open(origin.name, encoding="utf-8") as fh:
-            result[zip_name] = fh.read()
-    return result
 
 
 def export_builtin(key: str, label: str, catalog: dict, exported: str) -> bytes:
