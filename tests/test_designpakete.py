@@ -152,9 +152,6 @@ def test_export_der_standarddesigns(client, hubiplan, key):
     assert manifest["quelle"] == key and manifest["roles"] == KATALOG[key]["roles"]
     # Alles im Paket besteht die eigene Prüfung
     assert designpaket.css_ok(files["design.css"])
-    for name, body in files.items():
-        if name.startswith("vorlagen/"):
-            assert name in designpaket.TEMPLATES and designpaket.template_ok(body), name
     assert set(files) == {"design.json", "design.css"}
 
 
