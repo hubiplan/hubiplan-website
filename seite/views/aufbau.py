@@ -97,8 +97,54 @@ PALETTE_BG = re.compile(r"^p([0-9])$")
 GRADIENT_BG = re.compile(r"^g([01])$")
 
 
+# Aussehen aus der Galerie in HUBIplan (Konzept webseite-individueller W1/W2, ab 04.12.2026):
+# nur diese Stufen; alles andere zeigt den Abschnitt wie bisher
+LOOKS = {"card": "abschnitt-karte", "highlight": "abschnitt-hervor"}
+ALIGNS = {"center": "abschnitt-mittig"}
+SPACES = {"compact": "abschnitt-eng", "generous": "abschnitt-weit"}
+EDGES = {"slant": "kante-schraeg", "wave": "kante-welle"}
+FOCUS = {"top": "top", "bottom": "bottom"}
+
+
+def _photo(site: Site, s: dict) -> tuple[list[str], str] | None:
+    """Bild dahinter (W2): Klassen und Stil, oder None ohne gültiges Bild. Die Abdunklung steht
+    fest in seite.css (60 %, bei „Kontrast erhöht“ 75 % Schwarz) und ist nicht abschaltbar;
+    die Schrift ist immer weiß. So bleibt der Text auch auf einem weißen Bild bei mindestens
+    5,7 : 1 (bzw. 10 : 1)."""
+    photo = s.get("photo")
+    url = site.local(photo.get("url")) if isinstance(photo, dict) else None
+    if not url or not SAFE_URL.match(url):
+        return None
+    lage = FOCUS.get(s.get("focus"), "center")
+    return (
+        ["abschnitt-hg", "abschnitt-farbig", "abschnitt-foto"],
+        f'--abschnitt-auf:#ffffff;--abschnitt-farbe:#1d2421;--foto:url("{url}");'
+        f"--foto-lage:center {lage}",
+    )
+
+
 def _look(site: Site, s: dict) -> dict:
     """Breite und Hintergrund eines Abschnitts als Klassen und Stil (nur feste Werte)."""
+    look = _look_basis(site, s)
+    klassen = look["klassen"]
+    if s.get("look") == "photo" and (foto := _photo(site, s)):
+        klassen[:] = [k for k in klassen if k not in ("abschnitt-hg", "abschnitt-farbig")]
+        klassen.extend(foto[0])
+        look["stil"] = foto[1]
+    elif s.get("look") in LOOKS:
+        # Karte und Hervorgehoben ersetzen Hintergrund und Wasserzeichen
+        klassen[:] = [k for k in klassen if k in ("abschnitt-text", "abschnitt-voll")]
+        klassen.append(LOOKS[s["look"]])
+        look["stil"] = ""
+    for field, table in (("align", ALIGNS), ("space", SPACES)):
+        if s.get(field) in table:
+            klassen.append(table[s[field]])
+    if s.get("edge") in EDGES and "abschnitt-farbig" in klassen:
+        klassen.append(EDGES[s["edge"]])
+    return look
+
+
+def _look_basis(site: Site, s: dict) -> dict:
     klassen = []
     width = s.get("width")
     if width == "text":

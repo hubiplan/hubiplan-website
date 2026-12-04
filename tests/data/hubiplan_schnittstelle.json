@@ -374,6 +374,7 @@
       ]
      },
      "directions": "fehlt|text",
+     "edge": "fehlt|text",
      "entries": {
       "?": "fehlt",
       "?liste": [
@@ -486,6 +487,7 @@
       ]
      },
      "file_type": "fehlt|text",
+     "focus": "fehlt|text",
      "goal": "fehlt|null|zahl",
      "head": {
       "?": "fehlt",
@@ -623,6 +625,7 @@
      "label": "fehlt|text",
      "line": "fehlt|text",
      "login_url": "fehlt|text",
+     "look": "fehlt|text",
      "mark": {
       "?": "fehlt|text",
       "alt": "text",
@@ -636,6 +639,17 @@
      },
      "name": "fehlt|text",
      "percent": "fehlt|null|zahl",
+     "photo": {
+      "?": "fehlt",
+      "alt": "text",
+      "caption": "text",
+      "credit": "text",
+      "height": "zahl",
+      "key": "text",
+      "small_url": "text",
+      "url": "text",
+      "width": "zahl"
+     },
      "placeholder": "fehlt|text",
      "posts": {
       "?": "fehlt",
@@ -741,6 +755,7 @@
      },
      "side": "fehlt|text",
      "size": "fehlt|text|zahl",
+     "space": "fehlt|text",
      "store_url": "fehlt|text",
      "style": "fehlt|text",
      "target": {
@@ -1525,6 +1540,7 @@
        ]
       },
       "directions": "fehlt|text",
+      "edge": "fehlt|text",
       "entries": {
        "?": "fehlt",
        "?liste": [
@@ -1637,6 +1653,7 @@
        ]
       },
       "file_type": "fehlt|text",
+      "focus": "fehlt|text",
       "goal": "fehlt|null|zahl",
       "head": {
        "?": "fehlt",
@@ -1774,6 +1791,7 @@
       "label": "fehlt|text",
       "line": "fehlt|text",
       "login_url": "fehlt|text",
+      "look": "fehlt|text",
       "mark": {
        "?": "fehlt|text",
        "alt": "text",
@@ -1787,6 +1805,17 @@
       },
       "name": "fehlt|text",
       "percent": "fehlt|null|zahl",
+      "photo": {
+       "?": "fehlt",
+       "alt": "text",
+       "caption": "text",
+       "credit": "text",
+       "height": "zahl",
+       "key": "text",
+       "small_url": "text",
+       "url": "text",
+       "width": "zahl"
+      },
       "placeholder": "fehlt|text",
       "posts": {
        "?": "fehlt",
@@ -1892,6 +1921,7 @@
       },
       "side": "fehlt|text",
       "size": "fehlt|text|zahl",
+      "space": "fehlt|text",
       "store_url": "fehlt|text",
       "style": "fehlt|text",
       "target": {
@@ -2127,6 +2157,7 @@
       ]
      },
      "directions": "fehlt|text",
+     "edge": "fehlt|text",
      "entries": {
       "?": "fehlt",
       "?liste": [
@@ -2239,6 +2270,7 @@
       ]
      },
      "file_type": "fehlt|text",
+     "focus": "fehlt|text",
      "goal": "fehlt|null|zahl",
      "head": {
       "?": "fehlt",
@@ -2376,6 +2408,7 @@
      "label": "fehlt|text",
      "line": "fehlt|text",
      "login_url": "fehlt|text",
+     "look": "fehlt|text",
      "mark": {
       "?": "fehlt|text",
       "alt": "text",
@@ -2389,6 +2422,17 @@
      },
      "name": "fehlt|text",
      "percent": "fehlt|null|zahl",
+     "photo": {
+      "?": "fehlt",
+      "alt": "text",
+      "caption": "text",
+      "credit": "text",
+      "height": "zahl",
+      "key": "text",
+      "small_url": "text",
+      "url": "text",
+      "width": "zahl"
+     },
      "placeholder": "fehlt|text",
      "posts": {
       "?": "fehlt",
@@ -2494,6 +2538,7 @@
      },
      "side": "fehlt|text",
      "size": "fehlt|text|zahl",
+     "space": "fehlt|text",
      "store_url": "fehlt|text",
      "style": "fehlt|text",
      "target": {
@@ -3168,6 +3213,7 @@
       ]
      },
      "directions": "fehlt|text",
+     "edge": "fehlt|text",
      "entries": {
       "?": "fehlt",
       "?liste": [
@@ -3280,6 +3326,7 @@
       ]
      },
      "file_type": "fehlt|text",
+     "focus": "fehlt|text",
      "goal": "fehlt|null|zahl",
      "head": {
       "?": "fehlt",
@@ -3417,6 +3464,7 @@
      "label": "fehlt|text",
      "line": "fehlt|text",
      "login_url": "fehlt|text",
+     "look": "fehlt|text",
      "mark": {
       "?": "fehlt|text",
       "alt": "text",
@@ -3430,6 +3478,17 @@
      },
      "name": "fehlt|text",
      "percent": "fehlt|null|zahl",
+     "photo": {
+      "?": "fehlt",
+      "alt": "text",
+      "caption": "text",
+      "credit": "text",
+      "height": "zahl",
+      "key": "text",
+      "small_url": "text",
+      "url": "text",
+      "width": "zahl"
+     },
      "placeholder": "fehlt|text",
      "posts": {
       "?": "fehlt",
@@ -3535,6 +3594,7 @@
      },
      "side": "fehlt|text",
      "size": "fehlt|text|zahl",
+     "space": "fehlt|text",
      "store_url": "fehlt|text",
      "style": "fehlt|text",
      "target": {

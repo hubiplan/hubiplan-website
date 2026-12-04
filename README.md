@@ -32,7 +32,9 @@ Veröffentlichen.
   Bilderkarussell (Wechselzeit, Startbild oder zufälliges Titelbild, Knöpfe immer oder bei
   Mauszeiger) oder Titelfoto als Bühne, nächste Termine als Liste oder Karten, Geburtstage,
   aktuelle Würdenträger (auch als Band oder Podium), aktuelle Ergebnisse, Untereinheiten
-- **Eigene Abschnitte** auf Startseite und Textseiten, mit Hintergrund und Breite: Text, Text
+- **Eigene Abschnitte** auf Startseite und Textseiten, mit Aussehen (schlicht, Fläche, Farbe,
+  Karte, hervorgehoben oder Bild dahinter, das immer abgedunkelt wird), Breite, Ausrichtung,
+  Abstand und Kante zum nächsten Abschnitt (gerade, schräg, Welle): Text, Text
   mit Bild, Banner, Knopfleiste, Kacheln, hervorgehobener Termin mit Countdown, Album-Auszug,
   Zitat, Ansprechpartner, häufige Fragen, Partner und Sponsoren, Anfahrt mit Routenlink,
   Termine einer Art, Dokument, Video als Link (ohne Einbettung), Chronik-Auszug, Zahlen,
