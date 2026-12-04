@@ -19,6 +19,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from .. import api, markdown
+from ..hilfen import anzeige
 from ..site import (
     Site,
 )
@@ -201,7 +202,8 @@ def _contact_details(site: Site) -> dict | None:
     )
     phone = str(info.get("phone") or "").strip()
     email = str(info.get("email") or "").strip()
-    tel = re.sub(r"[^0-9+]", "", phone)
+    # „+49 (0) 2131“ ohne die Klammer-Null wählen (wie der Filter tel)
+    tel = anzeige.tel(phone)
     details = {
         "name": str(info.get("name") or "").strip(),
         "street": street,

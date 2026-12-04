@@ -475,7 +475,7 @@ figcaption { font-size: .88rem; color: var(--text-leise); margin-top: .3rem; }
 .sozial-gross .sm-facebook .sm-symbol, .sozial-gross .sm-youtube .sm-symbol, .sozial-gross .sm-linkedin .sm-symbol { color: #fff; }
 .sozial-gross a:hover { opacity: .88; }
 .sozial-gross span { display: grid; line-height: 1.25; }
-.sozial-gross small { font-weight: 400; opacity: .9; }
+.sozial-gross small { font-weight: 400; }
 .sm-symbol { flex: none; }
 .folgen { margin-top: 2rem; }
 /* PC: oben Name und Social Media, darunter das Menü (lange Vereinsnamen brechen nicht um) */
