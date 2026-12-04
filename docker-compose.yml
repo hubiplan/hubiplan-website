@@ -6,8 +6,10 @@ services:
     restart: unless-stopped
     env_file: .env
     read_only: true
+    # Begrenzt, damit volle Zwischendateien den Arbeitsspeicher nicht aufbrauchen
+    # (Sicherheitsprüfung 04.12.2026, INFRA-L1)
     tmpfs:
-      - /tmp
+      - /tmp:size=64m
     # Zwischenspeicher der HUBIplan-Antworten auf der Platte: übersteht Neustarts und
     # überbrückt Ausfälle von HUBIplan beim Ausrollen (seite/api.py, STALE_IF_ERROR_SECONDS)
     environment:

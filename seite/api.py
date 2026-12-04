@@ -15,6 +15,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import zlib
 from dataclasses import dataclass
 from urllib.parse import quote, urlparse
 
@@ -144,9 +145,9 @@ def resolve(host: str) -> str:
     Ist HUBIplan nicht erreichbar (z. B. beim Ausrollen), gilt die letzte bekannte
     Zuordnung weiter (bis ``STALE_IF_ERROR_SECONDS``)."""
     ck = _key("resolve", host)
-    cached = cache.get(ck)
-    if cached == "":
+    if caches["kurz"].get(ck) == "":
         raise NotFound(host)
+    cached = cache.get(ck)
     if isinstance(cached, tuple) and 0 <= _now() - cached[0] < RESOLVE_SECONDS:
         return cached[1]
     try:
@@ -156,7 +157,7 @@ def resolve(host: str) -> str:
             return cached[1]
         raise
     if res.status == 404:
-        cache.set(ck, "", 60)
+        caches["kurz"].set(ck, "", NOT_FOUND_SECONDS)
         raise NotFound(host)
     if res.status != 200:
         if isinstance(cached, tuple) and res.status in (429, 502, 504):
@@ -185,7 +186,7 @@ def get(
     ttl = seconds or settings.CACHE_SECONDS
     if not use_cache:
         return _result(*_fetch(full, path, preview))
-    hit = cache.get(ck)
+    hit = cache.get(ck) or caches["kurz"].get(ck)
     age = _now() - hit[0] if hit is not None else None
     if hit is not None and 0 <= age < ttl:
         return _result(*hit[1])
@@ -198,6 +199,11 @@ def get(
         if not lock.acquire(blocking=False):
             return _result(*hit[1])
         if settings.REFRESH_IN_BACKGROUND:
+            # Höchstens wenige Hintergrundabrufe zugleich (Prozess-/Threadgrenze des
+            # Containers, WEB-M1); sonst bleibt es diesmal beim alten Stand
+            if not _refresh_slots.acquire(blocking=False):
+                lock.release()
+                return _result(*hit[1])
             try:
                 # Mit dem Kontext der Anfrage (Besucheradresse): Ein neuer Thread erbt ihn nicht,
                 # sonst zählte HUBIplan alle Hintergrundabrufe zusammen als diesen Dienst
@@ -209,6 +215,7 @@ def get(
                     daemon=True,
                 ).start()
             except RuntimeError:  # kein Thread möglich: Sperre freigeben, Stand bleibt
+                _refresh_slots.release()
                 lock.release()
             return _result(*hit[1])
     elif not lock.acquire(timeout=settings.API_TIMEOUT):
@@ -218,8 +225,8 @@ def get(
         if again is not None and 0 <= _now() - again[0] < ttl:
             return _result(*again[1])
         result, fresh = _fetch_or_stale(full, path, again or hit)
-        if fresh and result[0] in (200, 404, 503):
-            cache.set(ck, (_now(), result), settings.STALE_IF_ERROR_SECONDS)
+        if fresh:
+            _store(ck, result)
         return _result(*result)
     finally:
         lock.release()
@@ -232,12 +239,23 @@ def _refresh(ck: str, full: str, path: str, hit, ttl: int, lock: threading.Lock)
         if again is not None and 0 <= _now() - again[0] < ttl:
             return
         result, fresh = _fetch_or_stale(full, path, again or hit)
-        if fresh and result[0] in (200, 404, 503):
-            cache.set(ck, (_now(), result), settings.STALE_IF_ERROR_SECONDS)
+        if fresh:
+            _store(ck, result)
     except Exception:  # Hintergrund: der nächste Aufruf versucht es wieder
         log.warning("Neu holen im Hintergrund fehlgeschlagen: %s", path, exc_info=True)
     finally:
         lock.release()
+        _refresh_slots.release()
+
+
+def _store(ck: str, result: tuple[int, object]) -> None:
+    """Frisch geholten Stand merken. „Gibt es nicht“ (404) nur kurz und getrennt: Zufällige
+    Adressen sollen gültige Stände nicht aus dem Zwischenspeicher verdrängen (WEB-M1)."""
+    if result[0] == 404:
+        cache.delete(ck)
+        caches["kurz"].set(ck, (_now(), result), NOT_FOUND_SECONDS)
+    elif result[0] in (200, 503):
+        cache.set(ck, (_now(), result), settings.STALE_IF_ERROR_SECONDS)
 
 
 def _fetch_or_stale(full: str, path: str, hit) -> tuple[tuple[int, object], bool]:
@@ -265,15 +283,18 @@ def _now() -> float:
 STALE_SECONDS = 780
 # Zuordnung Hostname → Webseite so lange ohne Rückfrage
 RESOLVE_SECONDS = 300
-_locks: dict[str, threading.Lock] = {}
-_locks_guard = threading.Lock()
+# „Gibt es nicht“ so lange ohne Rückfrage
+NOT_FOUND_SECONDS = 60
+# Feste Zahl von Sperren, nach Schlüssel verteilt: Die Tabelle wächst nicht und wird nie
+# geleert, während jemand eine Sperre hält (WEB-M1)
+_LOCK_STRIPES = 256
+_locks = [threading.Lock() for _ in range(_LOCK_STRIPES)]
+# Höchstens so viele Hintergrundabrufe gleichzeitig je Prozess
+_refresh_slots = threading.BoundedSemaphore(4)
 
 
 def _lock_for(ck: str) -> threading.Lock:
-    with _locks_guard:
-        if len(_locks) > 2000:
-            _locks.clear()
-        return _locks.setdefault(ck, threading.Lock())
+    return _locks[zlib.crc32(ck.encode()) % _LOCK_STRIPES]
 
 
 def _fetch(full: str, path: str, preview: str | None) -> tuple[int, object]:
