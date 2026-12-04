@@ -365,6 +365,8 @@ def test_vorschaubildchen_klein(client, hubiplan):
 
 
 def test_weitere_beitragsbilder_als_vorschaubildchen(client, hubiplan):
+    hubiplan.info["blocks"]["posts"] = True
+    hubiplan.info["posts"] = {"instagram": True, "facebook": True}
     html = client.get("/aktuelles/").content.decode()
     assert 'class="beitrag-weitere"' in html
     weitere = html.split('class="beitrag-weitere"', 1)[1].split("</ul>", 1)[0]
