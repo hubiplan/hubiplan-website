@@ -82,6 +82,7 @@ urlpatterns = [
     path("robots.txt", views.robots, name="robots"),
     path("favicon.ico", views.favicon, name="favicon"),
     path("gesund", views.health, name="gesund"),
+    path("vorabladen.json", views.speculation_rules, name="vorabladen"),
 ]
 
 # Unbekannte Adressen: eigene Seite im Vereinsdesign statt der Serverseite (UX-Audit 16.11. WS-16)

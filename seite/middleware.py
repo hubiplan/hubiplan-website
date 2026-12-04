@@ -70,7 +70,21 @@ class SecurityHeaders:
         response.setdefault("Content-Security-Policy", self.csp)
         response.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         response.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+        if _speculation_ok(request, response):
+            # Vorabladen eigener Seiten (Messung 04.12.2026); Regeln als Datei, ohne CSP-Änderung
+            response["Speculation-Rules"] = '"/vorabladen.json"'
         return response
+
+
+def _speculation_ok(request, response) -> bool:
+    """Nur für normale, öffentliche HTML-Seiten: nicht in der Vorschau (die Seiten dort sind
+    privat und sollen bei jedem Aufruf frisch geprüft werden) und nicht bei Fehlern."""
+    return (
+        response.status_code == 200
+        and response.get("Content-Type", "").startswith("text/html")
+        and not _is_preview(request)
+        and "no-store" not in response.get("Cache-Control", "")
+    )
 
 
 def _is_preview(request) -> bool:

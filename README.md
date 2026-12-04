@@ -88,7 +88,9 @@ Veröffentlichen.
   Pro, Oswald, Atkinson Hyperlegible, eine Fraktur und eine Schreibschrift), die auf der Seite
   selbst liegen (keine fremden Server); passt sich an Monitor, Tablet und Smartphone an
 - **Kurze Ladezeiten**: Bilder in passender Größe als AVIF oder WebP, komprimierte Stile und
-  Skripte (Brotli), Schriften werden vorgeladen, große Dokumente werden gestreamt
+  Skripte (Brotli), Schriften werden vorgeladen, große Dokumente werden gestreamt; eigene
+  Seiten holt der Browser schon beim Zeigen auf einen Link (Vorabladen ohne Skript in der
+  Seite, die CSP bleibt unverändert)
 - **Barrierearm**: Farben gegen die jeweilige Fläche geprüft, Tastaturbedienung, markierter
   Menüpunkt der aktuellen Seite
 

@@ -86,7 +86,7 @@ def test_vorschau_rechnet_ohne_ablage(client, grosses_bild, hubiplan):
     r = client.get("/medien/a/images/gross-v0/?size=medium", HTTP_ACCEPT="image/webp")
     assert r.status_code == 200 and r["Content-Type"] == "image/webp"
     assert r["Cache-Control"].startswith("private")
-    assert not [k for k in caches["varianten"]._cache if ":v1:" in k]
+    assert not [k for k in caches["varianten"]._cache if ":v2:" in k]
 
 
 def test_widerruf_vor_fassung(client, grosses_bild, hubiplan):
@@ -344,3 +344,59 @@ def test_brotli_fuer_statische_dateien():
     from whitenoise.compress import Compressor
 
     assert Compressor(quiet=True).use_brotli
+
+
+def test_vorschaubildchen_klein(client, hubiplan):
+    """Weitere Beitragsbilder erscheinen nur 3,5 rem groß: ``?size=thumb`` rechnet aus der
+    kleinen Fassung höchstens 256 px (Messung 04.12.2026)."""
+    hubiplan.antworten["posts/images/abcd1234/?size=small"] = api.Response(
+        200, foto(800, 600), "image/jpeg"
+    )
+    r = client.get("/medien/a/posts/images/abcd1234/?size=thumb", HTTP_ACCEPT="image/avif")
+    assert r.status_code == 200 and r["Content-Type"] == "image/avif"
+    assert groesse(r.content) == (256, 192)
+    assert r["Cache-Control"] == "public, max-age=86400"
+    # Hochformat passt ebenfalls in 256 × 256
+    hubiplan.antworten["posts/images/hoch1234/?size=small"] = api.Response(
+        200, foto(640, 800), "image/jpeg"
+    )
+    hoch = client.get("/medien/a/posts/images/hoch1234/?size=thumb")
+    assert hoch["Content-Type"] == "image/jpeg" and groesse(hoch.content) == (205, 256)
+
+
+def test_weitere_beitragsbilder_als_vorschaubildchen(client, hubiplan):
+    html = client.get("/aktuelles/").content.decode()
+    assert 'class="beitrag-weitere"' in html
+    weitere = html.split('class="beitrag-weitere"', 1)[1].split("</ul>", 1)[0]
+    assert "?size=thumb" in weitere and "?size=small" not in weitere
+
+
+def test_fehlgeschlagene_fassung_nur_kurz_gemerkt(client, grosses_bild, monkeypatch):
+    """Ein vorübergehender Fehler (z. B. Speicher knapp) darf nicht 30 Tage lang das größere
+    Original festschreiben (Messung 04.12.2026)."""
+    from django.core.cache import caches
+
+    cache = caches["varianten"]
+    gemerkt = []
+    original_set = cache.set
+
+    def merken(key, value, *args, **kwargs):
+        gemerkt.append(args or tuple(kwargs.values()))
+        return original_set(key, value, *args, **kwargs)
+
+    monkeypatch.setattr(cache, "set", merken)
+    with monkeypatch.context() as m:
+
+        def kaputt(*a, **kw):
+            raise MemoryError
+
+        m.setattr("PIL.Image.open", kaputt)
+        r = client.get("/medien/a/images/gross-v0/", HTTP_ACCEPT="image/avif")
+    assert r["Content-Type"] == "image/jpeg" and r.content == grosses_bild
+    assert gemerkt == [(bilder.FAILED_SECONDS,)]
+    # Gelingt die Umrechnung, gilt die übliche lange Ablage (ohne eigene Frist)
+    gemerkt.clear()
+    cache.clear()
+    r = client.get("/medien/a/images/gross-v0/", HTTP_ACCEPT="image/avif")
+    assert r["Content-Type"] == "image/avif"
+    assert gemerkt == [()]

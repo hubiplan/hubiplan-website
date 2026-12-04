@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 
 from django.http import (
@@ -76,7 +77,8 @@ def _media_cache(private: bool, kind: str, path: str) -> str:
 
 def _media_size(request, kind: str) -> tuple[str, int | None, int | None]:
     """Gewünschte Fassung: ``?size=small`` (800 px aus HUBIplan), ``?size=medium``
-    (1200 px, hier aus der großen Fassung gerechnet), bei Logos ``?w=<Breite>`` und
+    (1200 px, hier aus der großen Fassung gerechnet), ``?size=thumb`` (Vorschaubildchen bis
+    256 px, aus der kleinen Fassung gerechnet), bei Logos ``?w=<Breite>`` und
     ``?h=<Höhe>`` (passt in beide, hubiplan #557)."""
     if kind == "a":
         size = request.GET.get("size")
@@ -84,6 +86,8 @@ def _media_size(request, kind: str) -> tuple[str, int | None, int | None]:
             return "?size=small", None, None
         if size == "medium":
             return "", bilder.MEDIUM_WIDTH, None
+        if size == "thumb":
+            return "?size=small", bilder.THUMB_BOX, bilder.THUMB_BOX
         return "", None, None
 
     def zahl(name: str, erlaubt: tuple[int, ...]) -> int | None:
@@ -213,6 +217,50 @@ def favicon(request):
 def health(request):
     """Für den Healthcheck des Containers (ohne Aufruf von HUBIplan)."""
     return HttpResponse("ok\n", content_type="text/plain")
+
+
+# Vorabladen (Messung 04.12.2026): Zeigt der Mauszeiger kurz auf einen Link oder tippt der
+# Finger darauf, holt der Browser die Seite schon vorab; der Wechsel wirkt dann sofort. Nur
+# eigene Seiten und nur „prefetch“ (die Seite wird geladen, aber kein Skript ausgeführt).
+# Ausgenommen sind Vorschau-Adressen (…/vorschau/ende/ beendet die Vorschau), Bilder,
+# Dokumente, Design-Dateien und Formular-Abrufe. Die Regeln kommen als Datei über die
+# Kopfzeile ``Speculation-Rules``, nicht als Skript in der Seite: Die CSP bleibt unverändert.
+NO_PREFETCH = "[download], [target=_blank], [rel~=nofollow]"
+SPECULATION_RULES = json.dumps(
+    {
+        "prefetch": [
+            {
+                "where": {
+                    "and": [
+                        {"href_matches": "/*"},
+                        {
+                            "not": {
+                                "href_matches": [
+                                    "/vorschau*",
+                                    "/medien/*",
+                                    "/design/*",
+                                    "/kontakt/*",
+                                    "/favicon.ico",
+                                    "/robots.txt",
+                                ]
+                            }
+                        },
+                        {"not": {"selector_matches": NO_PREFETCH}},
+                    ]
+                },
+                "eagerness": "moderate",
+            }
+        ]
+    },
+    separators=(",", ":"),
+)
+
+
+@require_GET
+def speculation_rules(request):
+    response = HttpResponse(SPECULATION_RULES, content_type="application/speculationrules+json")
+    response["Cache-Control"] = "public, max-age=86400"
+    return response
 
 
 @require_GET
