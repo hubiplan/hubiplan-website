@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from django.conf import settings
 from django.http import (
     HttpResponsePermanentRedirect,
     HttpResponseRedirect,
@@ -88,7 +89,7 @@ def honors(request, site: Site):
 @require_GET
 def old_honors_path(request, rest: str = ""):
     """Frühere Adresse /majestaeten/… → /wuerden/… (UX-Audit WS-12), dauerhaft, mit Anfrageteil."""
-    ziel = "/wuerden/" + rest
+    ziel = f"{settings.BASE_PATH}/wuerden/" + rest
     if request.META.get("QUERY_STRING"):
         ziel += "?" + request.META["QUERY_STRING"]
     return HttpResponsePermanentRedirect(ziel)

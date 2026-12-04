@@ -292,9 +292,8 @@ def contact_send(request, site: Site):
     if not isinstance(data, dict):
         return JsonResponse({}, status=400)
     res = api.post(site.key, "contact/", data, preview=site.preview)
-    response = HttpResponse(
-        res.body, status=res.status, content_type=res.content_type or "application/json"
-    )
+    # Immer JSON, gleich was die Gegenstelle als Typ nennt (Sicherheitsprüfung 04.12.2026)
+    response = HttpResponse(res.body, status=res.status, content_type="application/json")
     response["Cache-Control"] = "private, no-store"
     return response
 

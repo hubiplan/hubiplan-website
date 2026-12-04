@@ -118,6 +118,16 @@ if CACHE_DIR:
             "LOCATION": os.path.join(CACHE_DIR, "daten"),
             "OPTIONS": {"MAX_ENTRIES": 3000},
         },
+        # Kurzlebiges je Prozess: „gibt es nicht“ (404), unbekannte Hostnamen und bestätigte
+        # Vorschau-Sitzungen. Getrennt vom Zwischenspeicher der Seiten, damit Zufallsadressen
+        # dort keine gültigen Stände verdrängen (Sicherheitsprüfung 04.12.2026, WEB-M1)
+        "kurz": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            # Eigener Name: Ohne LOCATION teilten sich alle LocMem-Zwischenspeicher einen Speicher
+            "LOCATION": "kurz",
+            "TIMEOUT": 60,
+            "OPTIONS": {"MAX_ENTRIES": 2000},
+        },
         "bilder": {
             "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
             "LOCATION": os.path.join(CACHE_DIR, "bilder"),
@@ -137,6 +147,16 @@ else:
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "OPTIONS": {"MAX_ENTRIES": 2000},
+        },
+        # Kurzlebiges je Prozess: „gibt es nicht“ (404), unbekannte Hostnamen und bestätigte
+        # Vorschau-Sitzungen. Getrennt vom Zwischenspeicher der Seiten, damit Zufallsadressen
+        # dort keine gültigen Stände verdrängen (Sicherheitsprüfung 04.12.2026, WEB-M1)
+        "kurz": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            # Eigener Name: Ohne LOCATION teilten sich alle LocMem-Zwischenspeicher einen Speicher
+            "LOCATION": "kurz",
+            "TIMEOUT": 60,
             "OPTIONS": {"MAX_ENTRIES": 2000},
         },
         "bilder": {

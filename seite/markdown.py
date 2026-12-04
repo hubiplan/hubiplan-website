@@ -61,6 +61,9 @@ def page_href(target: str, units_path: str = "einheiten") -> str | None:
     return None
 
 
+EXTERN = re.compile(r"^(//|[a-z][a-z0-9+.-]*:)", re.IGNORECASE)
+
+
 def _render_link_open(self, tokens, idx, options, env):
     token = tokens[idx]
     href = token.attrGet("href") or ""
@@ -71,7 +74,9 @@ def _render_link_open(self, tokens, idx, options, env):
             env["skip_close"] = True
             return ""
         token.attrSet("href", local)
-    if href.startswith(("http://", "https://")):
+    # Jeder Link nach außen, auch HTTPS:// in Großbuchstaben und //host ohne Schema
+    # (Sicherheitsprüfung 04.12.2026, INFRA-L1)
+    if EXTERN.match((token.attrGet("href") or "").strip()):
         token.attrSet("rel", "noopener noreferrer")
     return self.renderToken(tokens, idx, options, env)
 

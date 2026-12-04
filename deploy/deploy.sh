@@ -29,6 +29,9 @@ if [ -z "$HOST" ]; then
     exit 1
 fi
 DIR="${DEPLOY_DIR:-/opt/hubiplan-website}"
+# Landet in Befehlen auf dem Server: nur ein einfacher absoluter Pfad (Sicherheitsprüfung 04.12.2026)
+case "$DIR" in /*) ;; *) echo "Abbruch: DEPLOY_DIR muss ein absoluter Pfad sein." >&2; exit 1 ;; esac
+case "$DIR" in *[!A-Za-z0-9._/-]* | *..*) echo "Abbruch: DEPLOY_DIR enthält unerlaubte Zeichen." >&2; exit 1 ;; esac
 SSH="${SSH:-ssh}"
 if [ -n "${DEPLOY_KEY:-}" ]; then
     SSH_ARGS=(-i "$DEPLOY_KEY" -o IdentitiesOnly=yes)

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import io
 
-from django.core.cache import cache
+from django.core.cache import caches
 from PIL import Image
 
 from seite import api, bilder, site
@@ -39,8 +39,9 @@ def test_erfundenes_cookie_nutzt_den_zwischenspeicher(client, hubiplan):
     assert _info_abrufe(hubiplan) == n1  # aus dem Zwischenspeicher
     assert "Vorschau beenden" not in r.content.decode()
     # Nur ein Hash der Sitzung liegt im Cache, nie der Wert
-    assert cache.get(site._preview_key(KEY, FALSCH)) is False
-    assert not any(FALSCH in str(k) for k in getattr(cache, "_cache", {}))
+    kurz = caches["kurz"]
+    assert kurz.get(site._preview_key(KEY, FALSCH)) is False
+    assert not any(FALSCH in str(k) for k in getattr(kurz, "_cache", {}))
 
 
 def test_erfundenes_cookie_rechnet_bilder_nur_einmal(client, hubiplan, monkeypatch):
@@ -77,6 +78,6 @@ def test_pruefungen_je_besucher_begrenzt(client, hubiplan, monkeypatch):
 
 def test_bestaetigung_gilt_nur_fuer_den_eigenen_verein():
     """Sicherheitsprüfung 29.11.2026, WEB-M02: Cookie von Verein A schaltet bei B nichts ab."""
-    cache.set(site._preview_key("verein-a", "erfundene-sitzung"), True, 60)
-    assert cache.get(site._preview_key("verein-b", "erfundene-sitzung")) is None
+    caches["kurz"].set(site._preview_key("verein-a", "erfundene-sitzung"), True, 60)
+    assert caches["kurz"].get(site._preview_key("verein-b", "erfundene-sitzung")) is None
     assert site._preview_key("verein-a", "x") != site._preview_key("verein-b", "x")
