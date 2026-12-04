@@ -650,6 +650,9 @@ msgstr "Menu"
 msgid "Hauptmenü (Handy)"
 msgstr "Main menu (mobile)"
 
+msgid "Verein"
+msgstr "Club"
+
 msgid "Würdenträger"
 msgstr "Title holders"
 

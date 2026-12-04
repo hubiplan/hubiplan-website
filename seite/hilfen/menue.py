@@ -73,8 +73,38 @@ def menue_teile(context, punkte):
     ohne_start = style.get("nav_start") == "off"
     handy = [p for p in punkte if p.get("place") != "footer"]
     breit = [p for p in handy if not (ohne_start and p.get("start"))]
+    if style.get("nav_group") == "on":
+        breit = buendeln(breit)
     fuss = [p for p in punkte if p.get("place") in ("footer", "both") and not p.get("children")]
     return {"breit": breit, "handy": handy, "fuss": fuss}
+
+
+# Menü bündeln: höchstens so viele Punkte stehen dann einzeln in der Leiste
+BUENDELN_AB = 8
+BUENDELN_EINZELN = 6
+
+
+def buendeln(punkte: list) -> list:
+    """Stilregler ``nav_group`` (UX-Evaluation 04.12.2026): Hat die Menüleiste am Bildschirm
+    acht oder mehr Punkte, rücken die hinteren unter „Verein ▾“. „Start“, Knöpfe und Punkte
+    mit eigenen Unterpunkten bleiben, wo sie sind (Aufklappmenüs werden nicht verschachtelt).
+    Die Reihenfolge aus HUBIplan bleibt erhalten."""
+    zaehlen = [p for p in punkte if not p.get("start") and not p.get("knopf")]
+    if len(zaehlen) < BUENDELN_AB:
+        return punkte
+    hinten = {id(p) for p in zaehlen[BUENDELN_EINZELN:] if not p.get("children")}
+    if len(hinten) < 2:
+        return punkte
+    gruppe = [p for p in punkte if id(p) in hinten]
+    ergebnis, gesetzt = [], False
+    for p in punkte:
+        if id(p) not in hinten:
+            ergebnis.append(p)
+        elif not gesetzt:
+            aktiv = any(c["active"] for c in gruppe)
+            ergebnis.append({"label": _("Verein"), "children": gruppe, "active": aktiv})
+            gesetzt = True
+    return ergebnis
 
 
 @register.filter

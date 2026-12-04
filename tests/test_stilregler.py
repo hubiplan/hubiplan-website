@@ -120,6 +120,9 @@ def test_jede_stufe_hat_regeln():
         # Webseite #75: Start und Suche löst die Vorlage (kopf.html, fuss.html)
         ("nav_start", "on"),
         ("nav_start", "off"),
+        # UX-Evaluation 04.12.2026: Bündeln löst die Vorlage (hilfen/menue.py)
+        ("nav_group", "on"),
+        ("nav_group", "off"),
         ("search", "nav"),
         ("search", "header"),
         ("search", "footer"),
