@@ -5,6 +5,8 @@ Hier entstehen daraus bei Bedarf:
 
 - eine mittlere Fassung (1200 px) für Handys und schmale Spalten,
 - kleine Logos (z. B. 120 px für eine 60-px-Anzeige),
+- Vorschaubildchen (höchstens 256 px) für die weiteren Bilder eines Beitrags, die nur
+  3,5 rem groß erscheinen (Messung 04.12.2026: sonst je 50 bis 150 KB statt wenige KB),
 - AVIF oder WebP für Browser, die es können (``Accept: image/avif`` bzw. ``image/webp``;
   AVIF auf Ralfs Wunsch 14.11., noch etwas kleiner als WebP).
 
@@ -12,6 +14,10 @@ Jede Fassung wird einmal gerechnet und unter der Prüfsumme des Ausgangsbildes i
 Zwischenspeicher „varianten“ abgelegt. Ob ein Bild gezeigt werden darf, entscheidet weiter
 HUBIplan bei jedem Abruf: Die Fassung wird nur ausgeliefert, nachdem HUBIplan das
 Ausgangsbild geliefert hat. Ein geändertes Bild hat eine andere Prüfsumme.
+
+Schlägt eine Umrechnung fehl (z. B. Speicher knapp), kommt das Ausgangsbild zurück und wird
+nur kurz gemerkt, damit ein vorübergehender Fehler nicht 30 Tage lang das größere Original
+ausliefert (Messung 04.12.2026: einzelne Beitragsbilder kamen trotz AVIF als JPEG).
 """
 
 from __future__ import annotations
@@ -33,6 +39,11 @@ LOGO_WIDTHS = (64, 112, 120, 200, 256, 384, 512)
 # ``h`` passt das Logo in ein Feld aus Breite und Höhe; breite Schriftzüge bekommen so genug
 # Pixel, quadratische Wappen bleiben klein.
 LOGO_HEIGHTS = (104, 152, 208)
+# Vorschaubildchen weiterer Beitragsbilder (``?size=thumb``): passt in 256 × 256 px, genug
+# für 3,5 rem auf Bildschirmen mit doppelter Pixeldichte, auch bei Querformat
+THUMB_BOX = 256
+# So lange merken wir uns ein Ausgangsbild, dessen Umrechnung fehlgeschlagen ist
+FAILED_SECONDS = 600
 # Größer rechnen wir nicht um (HUBIplan begrenzt Bilder ohnehin auf 4000 px)
 MAX_PIXELS = 20_000_000
 WEBP_QUALITY = 80
@@ -83,7 +94,8 @@ def variant(
         return body, ctype
     digest = hashlib.sha256(body).hexdigest()[:40]
     box = f"{width or 0}x{height}" if height else f"{width or 0}"
-    key = f"v1:{digest}:{box}:{fmt or 'orig'}"
+    # v2 (04.12.2026): Fehlschläge aus v1 waren 30 Tage abgelegt; so wird alles neu gerechnet
+    key = f"v2:{digest}:{box}:{fmt or 'orig'}"
     cache = caches["varianten"] if store else None
     if cache is not None:
         hit = cache.get(key)
@@ -96,9 +108,12 @@ def variant(
                 return hit
         # Gesamtaudit 15.11., WEB-03: höchstens zwei Umrechnungen gleichzeitig (Speicher, CPU)
         with _convert_slots:
-            result = _convert(body, ctype, width, fmt, height)
-        if cache is not None:
+            data, out_type, ok = _convert(body, ctype, width, fmt, height)
+        result = (data, out_type)
+        if cache is not None and ok:
             cache.set(key, result)
+        elif cache is not None:
+            cache.set(key, result, FAILED_SECONDS)
         return result
 
 
@@ -118,18 +133,20 @@ def _fit(size: tuple[int, int], width: int | None, height: int | None) -> tuple[
 
 def _convert(
     body: bytes, ctype: str, width: int | None, fmt: str | None, height: int | None = None
-) -> tuple[bytes, str]:
+) -> tuple[bytes, str, bool]:
+    """Fassung rechnen. Drittes Feld: False, wenn die Umrechnung fehlschlug (dann das
+    Ausgangsbild, nur kurz ablegen)."""
     from PIL import Image
 
     try:
         with Image.open(io.BytesIO(body)) as img:
             if img.width * img.height > MAX_PIXELS:
-                return body, ctype
+                return body, ctype, True
             img.load()
             target = _fit((img.width, img.height), width, height)
             resized = target is not None
             if not resized and fmt is None:
-                return body, ctype
+                return body, ctype, True
             if target is not None:
                 img = img.resize(target, Image.Resampling.LANCZOS)
             buf = io.BytesIO()
@@ -150,11 +167,11 @@ def _convert(
                 out_type = ctype
     except Exception:  # Bild nicht lesbar: lieber das Original als gar nichts
         log.warning("Bildfassung nicht möglich (%s, %d Byte)", ctype, len(body), exc_info=True)
-        return body, ctype
+        return body, ctype, False
     data = buf.getvalue()
     if len(data) >= len(body) and not resized:
-        return body, ctype
-    return data, out_type
+        return body, ctype, True
+    return data, out_type, True
 
 
 def etag(body: bytes) -> str:

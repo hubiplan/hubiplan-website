@@ -10,7 +10,16 @@ Die Seiten liegen nach Bereich in eigenen Modulen; hier stehen nur die Namen, di
 
 from .aufbau import _look
 from .beitraege import has_posts, news, news_post, press
-from .dateien import STREAM_FROM, design_css, design_export, favicon, health, media, robots
+from .dateien import (
+    STREAM_FROM,
+    design_css,
+    design_export,
+    favicon,
+    health,
+    media,
+    robots,
+    speculation_rules,
+)
 from .ergebnisse import result, result_series, result_table, result_version, results
 from .inhalte import (
     _search_url,
@@ -47,6 +56,7 @@ from .verein import (
 from .vorschau import preview, preview_design, preview_end
 
 __all__ = [
+    "speculation_rules",
     "STREAM_FROM",
     "_look",
     "_search_url",
