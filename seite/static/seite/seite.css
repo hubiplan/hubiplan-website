@@ -739,6 +739,38 @@ main.start > .begruessung-bilder.abschnitt-voll { padding-left: 0; padding-right
 main.start > .begruessung-bilder.abschnitt-voll :is(.karussell-band, .titelbild img, .titel-name) { border-radius: 0; }
 main.start > .begruessung-bilder.abschnitt-voll .titel-name { padding-left: max(16px, calc(50vw - 31rem)); padding-right: max(16px, calc(50vw - 31rem)); }
 .spalte-haupt .abschnitt-voll, .spalte-seite .abschnitt-voll { margin-left: 0; margin-right: 0; padding-left: 1.2rem; padding-right: 1.2rem; }
+/* Aussehen aus der Galerie in HUBIplan (Konzept webseite-individueller W1/W2, 04.12.2026):
+   Karte, Hervorgehoben, Bild dahinter, Ausrichtung, Abstand und Kante zum nächsten Abschnitt. */
+.abschnitt-karte, .abschnitt-hervor { background: var(--flaeche); color: var(--text); border: 1px solid var(--linie); border-radius: var(--rund); padding: var(--abschnitt-innen) 1.2rem; margin-block: var(--abschnitt-aussen); box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+.abschnitt-hervor { border-left: .35rem solid var(--primaer); }
+main .abschnitt-hervor > h2:first-child { font-size: 1.65rem; }
+html[data-st-heading-size="large"] main .abschnitt-hervor > h2:first-child { font-size: 1.85rem; }
+html[data-st-cards="flat"] :is(.abschnitt-karte, .abschnitt-hervor) { box-shadow: none; border-color: transparent; background: var(--abschnitt-hell); }
+html[data-st-cards="flat"] .abschnitt-hervor { border-left-color: var(--primaer); }
+:is(.abschnitt-karte, .abschnitt-hervor) > :first-child, :is(.abschnitt-karte, .abschnitt-hervor) > :first-child > :first-child { margin-top: 0; }
+:is(.abschnitt-karte, .abschnitt-hervor) > :last-child, :is(.abschnitt-karte, .abschnitt-hervor) > :last-child > :last-child { margin-bottom: 0; }
+.abschnitt-karte.abschnitt-text, .abschnitt-hervor.abschnitt-text { margin-left: auto; margin-right: auto; }
+/* Bild dahinter: immer abgedunkelt (60 %, mit „Kontrast erhöht“ 75 %), Schrift weiß. Auch auf
+   einem rein weißen Bild bleibt der Text so bei mindestens 5,7 : 1 (AAA: 10 : 1). */
+.abschnitt-foto { --foto-dunkel: rgb(0 0 0 / .6); background-color: #1d2421; background-image: linear-gradient(var(--foto-dunkel), var(--foto-dunkel)), var(--foto); background-size: cover; background-position: var(--foto-lage, center); background-repeat: no-repeat; color: #fff; min-height: 12rem; display: flow-root; text-shadow: 0 1px 2px rgb(0 0 0 / .45); }
+html[data-st-contrast="on"] .abschnitt-foto { --foto-dunkel: rgb(0 0 0 / .75); }
+.abschnitt-foto :is(.karte, .termin, .kacheln a, .knopf) { text-shadow: none; }
+.abschnitt-mittig { text-align: center; }
+.abschnitt-mittig :is(.text, h2, p) { margin-left: auto; margin-right: auto; }
+.abschnitt-mittig .knoepfe { justify-content: center; }
+.abschnitt-eng { --abschnitt-innen: .8rem; --abschnitt-aussen: 1rem; }
+.abschnitt-weit { --abschnitt-innen: 2.6rem; --abschnitt-aussen: 3.4rem; }
+.abschnitt-eng:not(.abschnitt-hg, .abschnitt-karte, .abschnitt-hervor) { margin-block: .5rem; }
+.abschnitt-weit:not(.abschnitt-hg, .abschnitt-karte, .abschnitt-hervor) { margin-block: 3rem; }
+/* Kante zum nächsten Abschnitt (nur Farbe, Verlauf oder Bild): schräg oder als Welle. Der
+   Innenabstand unten wächst mit, damit die Kante keinen Text anschneidet. */
+.kante-schraeg { --kante: 2.5rem; padding-bottom: calc(var(--abschnitt-innen) + var(--kante)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--kante)), 0 100%); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.kante-welle { --welle: .9rem; padding-bottom: calc(var(--abschnitt-innen) + var(--welle)); border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--welle)) no-repeat, radial-gradient(var(--welle) at 50% 0, #000 98%, #0000) bottom / calc(var(--welle) * 2.4) var(--welle) repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--welle)) no-repeat, radial-gradient(var(--welle) at 50% 0, #000 98%, #0000) bottom / calc(var(--welle) * 2.4) var(--welle) repeat-x; }
+@media print { .abschnitt-foto { background: none; color: inherit; text-shadow: none; } .kante-schraeg, .kante-welle { clip-path: none; -webkit-mask: none; mask: none; } }
+/* „Zeigen“ in der Vorschau (W3): Abschnitte lassen sich anklicken */
+html[data-zeigen] [data-abschnitt] { cursor: pointer; }
 /* Abschnitt auf Farbe (UX-Audit 16.11. WS-01, Strukturvorschlag E): selbst gefärbte Abschnitte
    und die farbigen Bänder der „Bühne“ folgen einer Regel. Alles, was sonst in Vereins- oder
    Datumsfarbe bzw. leise auf hellem Grund steht, nimmt die Schriftfarbe des Abschnitts an; sonst

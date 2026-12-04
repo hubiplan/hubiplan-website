@@ -2,6 +2,8 @@
 // HUBIplan schaltet den Modus per postMessage ein; dann rahmt die Webseite beim Überfahren
 // Kopf, Titelbild, Bereiche und Fuß ein und meldet einen Klick als Bereich an HUBIplan zurück.
 // Nur in der Vorschau geladen und nur, wenn die Seite in einem Rahmen steht.
+// Modus „abschnitte“ (Startseite, Konzept webseite-individueller W3): Ein Klick wählt einen
+// Abschnitt (data-abschnitt) und meldet ihn als „abschnitt:<Schlüssel>“.
 (function () {
   'use strict'
   if (window.parent === window) return
@@ -18,6 +20,8 @@
     ['body[data-seite="start"] main > section', 'startseite'],
     ['#inhalt', 'grundstil'],
   ]
+  var ABSCHNITTE = [['[data-abschnitt]', 'abschnitt']]
+  var modus = 'bereiche'
   var an = false
   var ziel = null
   var namen = {}
@@ -26,9 +30,15 @@
 
   function finde(el) {
     if (!el || !el.closest) return null
-    for (var i = 0; i < TEILE.length; i++) {
-      var treffer = el.closest(TEILE[i][0])
-      if (treffer) return { el: treffer, bereich: TEILE[i][1] }
+    var teile = modus === 'abschnitte' ? ABSCHNITTE : TEILE
+    for (var i = 0; i < teile.length; i++) {
+      var treffer = el.closest(teile[i][0])
+      if (!treffer) continue
+      if (modus === 'abschnitte') {
+        var key = treffer.getAttribute('data-abschnitt') || ''
+        return { el: treffer, bereich: 'abschnitt:' + key, schild: 'abschnitt' }
+      }
+      return { el: treffer, bereich: teile[i][1], schild: teile[i][1] }
     }
     return null
   }
@@ -49,7 +59,7 @@
       document.body.appendChild(schild)
     }
     var r = rahmen.getBoundingClientRect()
-    schild.textContent = namen[teil.bereich] || teil.bereich
+    schild.textContent = namen[teil.schild] || teil.schild
     schild.style.top = Math.max(r.top + window.scrollY + 6, window.scrollY + 6) + 'px'
     schild.style.left = r.left + window.scrollX + 6 + 'px'
     schild.hidden = false
@@ -63,6 +73,7 @@
     ziel = e.origin
     an = !!d.an
     if (d.namen && typeof d.namen === 'object') namen = d.namen
+    modus = d.modus === 'abschnitte' ? 'abschnitte' : 'bereiche'
     document.documentElement.toggleAttribute('data-zeigen', an)
     if (!an) weg()
   })

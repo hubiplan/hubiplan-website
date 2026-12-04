@@ -310,8 +310,17 @@ def abschnitt(context, klassen: str = ""):
     parts = [klassen] if klassen else []
     parts += a.get("klassen") or []
     style = a.get("stil") or ""
+    attrs = ""
     if parts and style:
-        return format_html(' class="{}" style="{}"', " ".join(parts), style)
-    if parts:
-        return format_html(' class="{}"', " ".join(parts))
-    return format_html(' style="{}"', style) if style else ""
+        attrs = format_html(' class="{}" style="{}"', " ".join(parts), style)
+    elif parts:
+        attrs = format_html(' class="{}"', " ".join(parts))
+    elif style:
+        attrs = format_html(' style="{}"', style)
+    # „Zeigen“ in der Vorschau von HUBIplan (webseite-individueller W3): Klick öffnet den
+    # Abschnitt. Nur in der Vorschau, nie auf der öffentlichen Seite.
+    site = context.get("site")
+    key = a.get("key")
+    if site is not None and getattr(site, "is_preview", False) and isinstance(key, str) and key:
+        attrs = format_html('{} data-abschnitt="{}"', attrs, key[:40])
+    return attrs
