@@ -55,6 +55,8 @@ CATALOG: dict[str, tuple[str, ...] | type] = {
     "nav_mobile": ("toggle", "scroll"),
     # Webseite #75: „Start“ in der Menüleiste am Bildschirm; Lage der Suche
     "nav_start": bool,
+    # UX-Evaluation 04.12.2026: Menü bündeln (Ausgabe in der Vorlage, hilfen/menue.py)
+    "nav_group": bool,
     "search": ("nav", "header", "footer"),
     # Startseite
     "hero": ("low", "medium", "normal", "high"),
