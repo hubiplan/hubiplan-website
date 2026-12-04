@@ -27,7 +27,7 @@
 <p><a class="knopf" href="{% url 'termine' %}?einheit={{ unit.slug }}">{% translate "Alle Termine" %}</a>{% if webcal_url %} <a class="knopf hell" href="{{ webcal_url }}">{% translate "Kalender abonnieren" %}</a>{% endif %}</p>
 {% endif %}
 {% if posts %}<section><h2>{% translate "Aktuelles" %}</h2>{% include "seite/beitraege.html" with beitraege=posts %}</section>{% endif %}
-{% if unit.social %}<section class="folgen"><h2>{% blocktranslate with name=unit.short_name|default:unit.name %}Folgt {{ name }}{% endblocktranslate %}</h2>{% include "seite/sozial.html" with kanaele=unit.social stil="gross" %}</section>{% endif %}
+{% if unit.social %}<section class="folgen"><h2>{% if site.style.address == "informal" %}{% blocktranslate with name=unit.short_name|default:unit.name %}Folgt {{ name }}{% endblocktranslate %}{% else %}{% blocktranslate with name=unit.short_name|default:unit.name %}Folgen Sie {{ name }}{% endblocktranslate %}{% endif %}</h2>{% include "seite/sozial.html" with kanaele=unit.social stil="gross" %}</section>{% endif %}
 {% endif %}
 {% endblock %}
 {% block skripte %}{% if unit.gallery|length > 1 %}<script src="{% static 'seite/karussell.js' %}" defer></script>{% endif %}{% endblock %}

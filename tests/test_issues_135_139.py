@@ -91,7 +91,7 @@ def test_personenkarten_regeln():
     css = (STATIC / "stil.css").read_text()
     karte = 'html[data-st-person-cards="label"] .karte.personenkarte {'
     assert karte + " padding: 20px 22px 22px; border-top: 3px solid var(--primaer); }" in css
-    assert "letter-spacing: .18em; text-transform: uppercase; color: var(--st-kasten)" in css
+    assert "letter-spacing: .18em; text-transform: uppercase; color: var(--datum-text)" in css
     assert ".ehrung .personen { grid-template-columns: repeat(3, minmax(0, 1fr));" in css
 
 

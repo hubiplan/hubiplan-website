@@ -18,7 +18,7 @@
   <h2>{% translate "Belegung im eigenen Kalender" %}</h2>
   <p><a class="knopf" href="{{ webcal_url }}">{% translate "Kalender abonnieren" %}</a></p>
   <p class="klein">{% translate "Oder diese Adresse im Kalender als Abo hinzufügen:" %}<br><code>{{ ics_url }}</code></p>
-  <div class="qr" aria-label="{% translate "QR-Code für das Kalender-Abo" %}">{{ qr }}</div>
+  <div class="qr" role="img" aria-label="{% translate "QR-Code für das Kalender-Abo" %}">{{ qr }}</div>
 </section>
 {% endif %}
 {% endblock %}

@@ -333,6 +333,10 @@ msgstr "All events"
 msgid "Folgt %(name)s"
 msgstr "Follow %(name)s"
 
+#, python-format
+msgid "Folgen Sie %(name)s"
+msgstr "Follow %(name)s"
+
 msgid "Alle Ergebnisse"
 msgstr "All results"
 
