@@ -121,6 +121,11 @@ CATALOG: dict[str, tuple[str, ...] | type] = {
     # Webseite #145: lange, schmale Tabellen (ab 20 Zeilen, bis zwei Spalten) am Bildschirm
     # zweispaltig; ohne Regler untereinander wie bisher
     "long_tables": ("rows", "columns"),
+    # webseite-individueller W10: Fotos im Vereinston (nur CSS, Bild bleibt unverändert)
+    "photos": ("original", "bw", "warm", "duo"),
+    # W13: Muster auf farbigen Flächen; Wappen-Muster nur mit Wappen, Deckkraft nach Kontrast
+    "pattern": ("none", "crest", "crest_large", "diamond", "lines", "dots"),
+    "pattern_strength": ("faint", "subtle"),
     # Webseite #143: Ehrungen als eigene Karte je Person, Ehrung oder Titel als Etikett
     "honorary_layout": ("list", "cards"),
 }
@@ -146,6 +151,47 @@ LOCKS: dict[str, dict[str, tuple[str, ...] | None]] = {
         "hero_stage_width": None,
     },
     "newspaper": {"nav": None, "hero_width": None, "hero_side": None, "hero_stage_width": None},
+}
+
+# Weitere Standarddesigns (HUBIplan webseite-individueller W14): Aufbau aus seite.css und einer
+# kleinen design-<name>.css, dazu Stufen vorhandener Regler als Vorgabe; jede bleibt verstellbar.
+# Gleiche Liste in HUBIplan (website/style.py, DESIGN_STYLE).
+DESIGN_STYLE: dict[str, dict[str, str]] = {
+    "simple": {
+        "font": "modern",
+        "heading_font": "modern",
+        "heading_size": "large",
+        "spacing": "generous",
+        "corners": "slight",
+        "cards": "flat",
+        "header_bg": "white",
+        "line": "none",
+        "nav": "text",
+        "nav_active": "underline",
+        "hero": "high",
+        "footer": "light",
+    },
+    "bold": {
+        "heading_font": "strong",
+        "headings": "plain",
+        "nav_case": "upper",
+        "corners": "square",
+        "cards": "shadow",
+        "sections": "alternate",
+        "page_title": "band",
+        "hero_shade": "light",
+        "hero_text": "band",
+    },
+    "club": {
+        "heading_font": "elegant",
+        "headings": "line",
+        "header_bg": "white",
+        "logo_pos": "left",
+        "line": "thin",
+        "nav": "bar",
+        "nav_active": "filled",
+        "footer_layout": "full",
+    },
 }
 
 # Hintergrund der Seite (--grund); getönt wird aus der Vereinsfarbe gemischt
@@ -194,6 +240,11 @@ def mix(color: str, base: str, amount: float) -> str:
     return "#" + "".join(
         f"{round(x * amount + y * (1 - amount)):02x}" for x, y in zip(a, b, strict=True)
     )
+
+
+# W13: Deckkraft des Musters je Stärke; die Webseite nimmt die stärkste, bei der der Text auf
+# jeder farbigen Fläche lesbar bleibt (seite/site.py ``pattern_alpha``)
+PATTERN_ALPHA = {"faint": (0.05, 0.03), "subtle": (0.09, 0.06, 0.03)}
 
 
 def background(style: dict[str, str], primary: str) -> str | None:

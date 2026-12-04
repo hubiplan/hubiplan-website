@@ -169,8 +169,12 @@ def _nav_url(site, node: dict) -> str | None:
     return reverse(name) if name else None
 
 
+# Sprungmarke eines Abschnitts (HUBIplan home.ANCHOR, W6 c)
+ANKER = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,28}[a-z0-9])?$")
+
 # Menüpunkte aus HUBIplan → Adresse auf der Webseite
 NAV_URLS = {
+    "home": "start",
     "posts": "aktuelles",
     "events": "termine",
     "board": "vorstand",
@@ -324,11 +328,31 @@ def ziel(context, site, target) -> dict | None:
         return None
     if not url:
         return None
+    # Sprungmarke (webseite-individueller W6 c): zum Abschnitt auf der Zielseite
+    anchor = target.get("anchor")
+    if target.get("key") != "link" and isinstance(anchor, str) and ANKER.match(anchor):
+        url = f"{url}#{anchor}"
     extern = target.get("key") == "link"
     if extern:
         host = (urlsplit(url).hostname or "").lower()
         extern = host not in _eigene_hosts(context.get("request"))
     return {"url": url, "extern": extern}
+
+
+@register.simple_tag
+def symbol(name):
+    """Symbol aus dem eigenen Satz (W6 d) als SVG, für Vorleser verborgen; unbekannt: nichts."""
+    from ..symbole import SYMBOLE
+
+    d = SYMBOLE.get(name) if isinstance(name, str) else None
+    if not d:
+        return ""
+    return format_html(
+        '<svg class="symbol" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" '
+        'focusable="false"><path d="{}" fill="none" stroke="currentColor" stroke-width="2" '
+        'stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        d,
+    )
 
 
 @register.simple_tag(takes_context=True)
@@ -349,6 +373,9 @@ def abschnitt(context, klassen: str = ""):
         attrs = format_html(' style="{}"', style)
     # „Zeigen“ in der Vorschau von HUBIplan (webseite-individueller W3): Klick öffnet den
     # Abschnitt. Nur in der Vorschau, nie auf der öffentlichen Seite.
+    anchor = a.get("anchor")
+    if isinstance(anchor, str) and ANKER.match(anchor):
+        attrs = format_html('{} id="{}"', attrs, anchor)
     site = context.get("site")
     key = a.get("key")
     if site is not None and getattr(site, "is_preview", False) and isinstance(key, str) and key:

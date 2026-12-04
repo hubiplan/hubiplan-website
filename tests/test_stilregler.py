@@ -30,7 +30,8 @@ def html_tag(html: str) -> str:
     return re.search(r"<html[^>]*>", html).group(0)
 
 
-@pytest.mark.parametrize("design", list(DESIGNS))
+# Die Designs aus W14 bringen Stufen vorhandener Regler mit (test_seitengestaltung)
+@pytest.mark.parametrize("design", [d for d in DESIGNS if d not in stil.DESIGN_STYLE])
 def test_ohne_regler_alles_wie_bisher(client, hubiplan, design):
     hubiplan.info["design"] = design
     html = seite(client)
@@ -167,6 +168,11 @@ def test_jede_stufe_hat_regeln():
         # UX-Audit 16.11. WS-13: Kontaktangaben neben dem Formular wirken über die Vorlage
         ("contact_details", "on"),
         ("contact_details", "off"),
+        # webseite-individueller W10/W13: Grundstellung ohne Regel, Stärke über --st-muster-deckung
+        ("photos", "original"),
+        ("pattern", "none"),
+        ("pattern_strength", "faint"),
+        ("pattern_strength", "subtle"),
     }
     for key, allowed in stil.CATALOG.items():
         if key == "background":

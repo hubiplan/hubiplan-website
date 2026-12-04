@@ -198,6 +198,25 @@ html body .kopf .marke:not(.marke-bild) img { width: auto; max-width: min(16rem,
 .marke.marke-bild img { width: auto; height: auto; max-width: 100%; max-height: 10rem; object-fit: contain; }
 /* Lange Vereinsnamen brechen notfalls im Wort um, statt unter den Menüknopf zu laufen */
 .marke span { overflow-wrap: anywhere; hyphens: auto; }
+[id].abschnitt-textblock, section[id], div[id].reihe { scroll-margin-top: 5rem; }
+/* Aufbau der Textseite (webseite-individueller W6 f): Randspalte rutscht auf dem Handy unter den
+   Text; das Inhaltsverzeichnis ist eine schlichte Liste */
+.textseite-spalten { display: grid; gap: 2rem; }
+.textseite-haupt, .textseite-rand { min-width: 0; }
+.textseite-rand > * { margin-top: 0; }
+@media (min-width: 60rem) { .textseite-spalten { grid-template-columns: minmax(0, 1fr) 18rem; } }
+.inhaltsverzeichnis { border-left: 3px solid var(--farbe-zier); padding: .2rem 0 .2rem 1rem; margin: 1rem 0 2rem; }
+.inhaltsverzeichnis h2 { font-size: 1.05rem; margin: 0 0 .4rem; }
+.inhaltsverzeichnis ol { margin: 0; padding-left: 1.2rem; }
+.inhaltsverzeichnis a { font-weight: 600; }
+
+/* Symbole (webseite-individueller W6 d): in Schriftfarbe, vor dem Text */
+.symbol { width: 1.2em; height: 1.2em; vertical-align: -.22em; flex: none; }
+.knopf .symbol { margin-right: .4em; }
+.zahlen-liste .symbol { display: block; width: 2rem; height: 2rem; margin: 0 auto .3rem; color: var(--link); }
+.kachel-symbol { display: block; color: var(--link); padding: 1rem 1rem 0; }
+.kachel-symbol .symbol { width: 2.4rem; height: 2.4rem; }
+.marke-zeile { display: block; font-size: .78em; font-weight: 400; letter-spacing: .01em; }
 .menue summary {
   list-style: none; cursor: pointer; display: flex; align-items: center; gap: .5rem;
   padding: .6rem .8rem; border-radius: var(--rund); border: 1px solid currentColor;
@@ -287,7 +306,7 @@ body:not(.design-sidebar) .menue-breit .untermenue ul a:focus-visible {
 
 /* Bausteine */
 .knopf {
-  display: inline-block; background: var(--primaer); color: var(--auf-primaer); border: 0;
+  display: inline-block; background: var(--knopf, var(--primaer)); color: var(--auf-knopf, var(--auf-primaer)); border: 0;
   border-radius: var(--rund); padding: .65rem 1.1rem; font: inherit; font-weight: 600;
   text-decoration: none; cursor: pointer; margin: .25rem .25rem .25rem 0;
 }
@@ -817,6 +836,15 @@ html[data-zeigen] [data-abschnitt] { cursor: pointer; }
 .banner-bild { position: relative; margin: 0; }
 .banner-bild img { display: block; width: 100%; height: 14rem; object-fit: cover; border-radius: var(--rund); }
 .banner-high .banner-bild img { height: min(30rem, 70vh); }
+/* Abschnitte nebeneinander (webseite-individueller W11): auf schmalen Bildschirmen untereinander */
+.reihe { display: grid; gap: 1.5rem; align-items: start; }
+.reihe > * { min-width: 0; margin-top: 0; margin-bottom: 0; }
+@media (min-width: 48rem) {
+  .reihe-2 { grid-template-columns: 1fr 1fr; }
+  .reihe-2.teilung-2-1 { grid-template-columns: 2fr 1fr; }
+  .reihe-2.teilung-1-2 { grid-template-columns: 1fr 2fr; }
+  .reihe-3 { grid-template-columns: repeat(3, 1fr); }
+}
 .abschnitt-voll .banner-bild img { border-radius: 0; }
 .banner.abschnitt-voll { padding-left: 0; padding-right: 0; }
 .banner-zeile { position: absolute; left: 0; right: 0; bottom: 0; padding: 1rem max(16px, calc(50% - 31rem)); font-family: var(--schrift-titel); font-size: clamp(1.3rem, 4vw, 2.2rem); font-weight: 700; color: #fff; background: linear-gradient(transparent, rgb(0 0 0 / .65)); border-radius: 0 0 var(--rund) var(--rund); }

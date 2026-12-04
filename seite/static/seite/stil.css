@@ -43,6 +43,9 @@ html[data-st-heading-align="left"] main h2::after { margin-left: 0; }
 
 /* Kurze Zierlinie (Webseite #89): 48 × 3 px unter der Überschrift, linksbündig oder mittig */
 html[data-st-headings="short"] main h2 { position: relative; padding-bottom: .65rem; }
+/* Farbrolle „Überschriften“ (W6 e) geht dem Überschriftenstil vor; farbige Flächen behalten
+   ihre Schriftfarbe */
+html[data-farbe-ueberschrift] main :is(h1, h2, h3):not(:is(.abschnitt-farbig, .abschnitt-foto, .titelbild, .banner) *) { color: var(--ueberschrift); }
 html[data-st-headings="short"] main h2::after {
   content: ""; display: block; position: absolute; left: 0; bottom: 0; width: 48px; height: 3px;
   margin: 0; background: var(--farbe-zier); border-radius: 0;
@@ -178,7 +181,7 @@ html[data-st-image-frame="on"] .text img, html[data-st-image-frame="on"] .majest
 }
 html[data-st-image-frame="off"] .text img, html[data-st-image-frame="off"] .majestaet img { border: 0; padding: 0; }
 
-html[data-st-buttons="filled"] .knopf:not(.hell) { background: var(--primaer); color: var(--auf-primaer); border: 0; }
+html[data-st-buttons="filled"] .knopf:not(.hell) { background: var(--knopf, var(--primaer)); color: var(--auf-knopf, var(--auf-primaer)); border: 0; }
 html[data-st-buttons="outline"] .knopf:not(.hell) {
   background: transparent; color: var(--link); border: 2px solid currentColor; padding: calc(.65rem - 2px) calc(1.1rem - 2px);
 }
@@ -445,9 +448,18 @@ html[data-st-hero-text="band"] .buehne:has(img) .buehne-name { padding-top: 1rem
 /* Abschnitte der Startseite trennen: Linie oder abwechselnd getönt (Bühne: Bänder ein/aus) */
 html[data-st-sections="line"] main.start > section + section:not(.begruessung-bilder) { border-top: 1px solid var(--linie); }
 html[data-st-sections="line"] body:not(.design-stage) main.start > section + section:not(.begruessung-bilder, .abschnitt-hg) { padding-top: .4rem; }
-html[data-st-sections="alternate"] body:not(.design-stage) main.start > section:nth-of-type(even):not(.begruessung-bilder, .abschnitt-farbig, [style]) {
+html[data-st-sections="alternate"] body:not(.design-stage, .design-bold) main.start > section:nth-of-type(even):not(.begruessung-bilder, .abschnitt-farbig, [style]) {
   background: color-mix(in srgb, var(--primaer) 6%, var(--flaeche)); border-radius: var(--rund); padding: .2rem 1.2rem 1.2rem; margin: 1rem 0;
 }
+/* Kräftig dunkel (W14): Bänder über die volle Breite in der Farbe der Rolle „Farbband“ */
+html[data-st-sections="alternate"] body.design-bold main.start > section:nth-of-type(even):not(.begruessung-bilder, .abschnitt-farbig, [style]) {
+  margin: 1.5rem calc(50% - 50vw); padding: 1.5rem max(16px, calc(50vw - 31rem)) 2rem; background: var(--farbe-band); color: var(--auf-band);
+}
+html[data-st-sections="alternate"] body.design-bold main.start > section:nth-of-type(even):not(.begruessung-bilder, .abschnitt-farbig, [style]) > :is(h2, p, .klein, .text),
+html[data-st-sections="alternate"] body.design-bold main.start > section:nth-of-type(even):not(.begruessung-bilder, .abschnitt-farbig, [style]) > :is(p, .text) a { color: inherit; }
+html[data-st-sections="alternate"] body.design-bold main.start > section:nth-of-type(even):not(.begruessung-bilder, .abschnitt-farbig, [style]) .knopf { background: var(--auf-band); color: var(--farbe-band); }
+html[data-st-sections="alternate"] body.design-bold main.start > section:nth-of-type(even):not(.begruessung-bilder, .abschnitt-farbig, [style]) :focus-visible { outline-color: currentColor; }
+html[data-st-sections="alternate"] body.design-bold main.start :is(.karte, .termin, .kacheln a) { color: var(--text); }
 html:is([data-st-sections="none"], [data-st-sections="line"]) body.design-stage main.start > section:not([style]) { background: var(--flaeche); color: var(--text); }
 html:is([data-st-sections="none"], [data-st-sections="line"]) body.design-stage main.start > section:not([style]) .knopf { background: var(--primaer); color: var(--auf-primaer); }
 html:is([data-st-sections="none"], [data-st-sections="line"]) body.design-stage main.start > section:not([style]) :focus-visible { outline-color: var(--link); }
@@ -579,6 +591,7 @@ html[data-st-contrast="on"] :focus-visible { outline-width: 3px; }
     --text: #e8ebe9; --text-leise: #b3bab6; --grund: #121514; --flaeche: #1c201e; --linie: #3a403d;
     --link: var(--link-dunkel, #9fd3ae); --zeile: #232826;
     --datum-text: var(--datum-text-dunkel, var(--link));
+    --ueberschrift: var(--ueberschrift-dunkel, var(--link));
     --abschnitt-hell: color-mix(in srgb, var(--primaer) 18%, #1c201e);
   }
   html[data-st-dark="auto"][data-st-contrast="on"] { --text: #ffffff; --text-leise: #d4d9d6; --linie: #7d8580; }
@@ -906,3 +919,56 @@ table.zweispaltig > thead > tr.kopf-rechts { display: none; }
 .kacheln .einheit-name { font-family: var(--schrift-titel); }
 /* Liste unter /termine/: der nächste Termin in der Hauptfarbe wie bei den Terminkarten (#124) */
 html[data-st-date="card"] .termine > .termin-naechster .termin-datum { background: var(--primaer); color: var(--auf-primaer); }
+
+/* ---------- Fotos im Vereinston (webseite-individueller W10) ----------
+   Nur Darstellung, das Bild bleibt unverändert. Gilt für Titelbild, Karussell, Kacheln, Text mit
+   Bild, Banner, Galerie-Vorschau und Beiträge; nie für das Großfenster, Wappen und Logos.
+   „Zweifarbig“: Graustufen über der Vereinsfarbe (Mischmodus Helligkeit). Ein Abschnitt mit
+   „Fotos in Originalfarben“ (.abschnitt-originalfarben) bleibt bunt. */
+html[data-st-photos="bw"] :is(.titelbild, .karussell-bild, .bildkachel, .text-bild-bild, .banner-bild, .galerie-bild, .begruessung-bilder, .album-auszug-bilder, .beitrag-bild) img { filter: grayscale(1); }
+html[data-st-photos="warm"] :is(.titelbild, .karussell-bild, .bildkachel, .text-bild-bild, .banner-bild, .galerie-bild, .begruessung-bilder, .album-auszug-bilder, .beitrag-bild) img { filter: sepia(.35) saturate(1.15); }
+html[data-st-photos="duo"] :is(.titelbild, .karussell-bild, .bildkachel, .text-bild-bild, .banner-bild, .galerie-bild, .begruessung-bilder, .album-auszug-bilder, .beitrag-bild) img { filter: grayscale(1) contrast(1.05); mix-blend-mode: luminosity; }
+html[data-st-photos="duo"] :is(.titelbild, .karussell-bild, .bildkachel, .text-bild-bild, .banner-bild, .galerie-bild, .begruessung-bilder, .album-auszug-bilder, .beitrag-bild):has(> img),
+html[data-st-photos="duo"] :is(.titelbild, .karussell-bild, .bildkachel, .text-bild-bild, .banner-bild, .galerie-bild, .begruessung-bilder, .album-auszug-bilder, .beitrag-bild) :has(> img) { background-color: var(--primaer); isolation: isolate; }
+html[data-st-photos] .abschnitt-originalfarben img { filter: none; mix-blend-mode: normal; }
+html[data-st-photos] .abschnitt-originalfarben :has(> img) { background-color: transparent; }
+@media print { html[data-st-photos] img { filter: none !important; mix-blend-mode: normal !important; } }
+
+/* ---------- Muster auf farbigen Flächen (W13) ----------
+   Kopf, Band der Unterseiten, Abschnitte mit Farbe und Fuß. Das Muster hat die Schriftfarbe der
+   Fläche (currentColor) und eine Deckkraft, die seite/site.py nach dem Kontrast wählt
+   (--st-muster-deckung; fehlt sie, gibt es kein data-st-pattern). Das Wappen wirkt als Maske:
+   nur sein Umriss in Schriftfarbe, klein wiederholt oder groß rechts angeschnitten. Die
+   Positionierung ist ohne Gewicht (:where), damit klebende Köpfe kleben bleiben. */
+:where(html[data-st-pattern]:not([data-st-pattern="none"])) :where(.kopf, .fuss, .abschnitt-farbig:not(.abschnitt-foto)) { position: relative; isolation: isolate; }
+:where(html[data-st-pattern]:not([data-st-pattern="none"])) body:not([data-seite="start"]) :where(main > h1, main > .einheit-kopf, main > .textseite > h1) { position: relative; isolation: isolate; }
+html[data-st-pattern]:not([data-st-pattern="none"]) :is(.kopf, .fuss, .abschnitt-farbig:not(.abschnitt-foto))::before,
+html:is([data-st-page-title="band"], [data-st-page-title="image"])[data-st-pattern]:not([data-st-pattern="none"]) body:not([data-seite="start"]) :is(main > h1, main > .einheit-kopf, main > .textseite > h1)::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  opacity: var(--st-muster-deckung, 0);
+}
+html[data-st-pattern="crest"] :is(.kopf, .fuss, .abschnitt-farbig:not(.abschnitt-foto))::before,
+html[data-st-pattern="crest"]:is([data-st-page-title="band"], [data-st-page-title="image"]) body:not([data-seite="start"]) :is(main > h1, main > .einheit-kopf, main > .textseite > h1)::before {
+  background-color: currentColor;
+  -webkit-mask: var(--st-muster) 1.5rem 1rem / 3rem auto space; mask: var(--st-muster) 1.5rem 1rem / 3rem auto space;
+}
+html[data-st-pattern="crest_large"] :is(.kopf, .fuss, .abschnitt-farbig:not(.abschnitt-foto))::before,
+html[data-st-pattern="crest_large"]:is([data-st-page-title="band"], [data-st-page-title="image"]) body:not([data-seite="start"]) :is(main > h1, main > .einheit-kopf, main > .textseite > h1)::before {
+  background-color: currentColor;
+  -webkit-mask: var(--st-muster) right -3rem center / auto 160% no-repeat; mask: var(--st-muster) right -3rem center / auto 160% no-repeat;
+}
+html[data-st-pattern="diamond"] :is(.kopf, .fuss, .abschnitt-farbig:not(.abschnitt-foto))::before,
+html[data-st-pattern="diamond"]:is([data-st-page-title="band"], [data-st-page-title="image"]) body:not([data-seite="start"]) :is(main > h1, main > .einheit-kopf, main > .textseite > h1)::before {
+  background: linear-gradient(45deg, currentColor 25%, transparent 25% 75%, currentColor 75%) 0 0 / 24px 24px,
+    linear-gradient(45deg, currentColor 25%, transparent 25% 75%, currentColor 75%) 12px 12px / 24px 24px;
+  opacity: calc(var(--st-muster-deckung, 0) * .7);
+}
+html[data-st-pattern="lines"] :is(.kopf, .fuss, .abschnitt-farbig:not(.abschnitt-foto))::before,
+html[data-st-pattern="lines"]:is([data-st-page-title="band"], [data-st-page-title="image"]) body:not([data-seite="start"]) :is(main > h1, main > .einheit-kopf, main > .textseite > h1)::before {
+  background: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 14px);
+}
+html[data-st-pattern="dots"] :is(.kopf, .fuss, .abschnitt-farbig:not(.abschnitt-foto))::before,
+html[data-st-pattern="dots"]:is([data-st-page-title="band"], [data-st-page-title="image"]) body:not([data-seite="start"]) :is(main > h1, main > .einheit-kopf, main > .textseite > h1)::before {
+  background: radial-gradient(currentColor 1.5px, transparent 2px) 0 0 / 16px 16px;
+}
+@media print { html[data-st-pattern] :is(.kopf, .fuss, .abschnitt-farbig, main > h1, main > .einheit-kopf, main > .textseite > h1)::before { content: none; } }

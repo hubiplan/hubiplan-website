@@ -1,0 +1,7 @@
+/* Design „Kräftig dunkel“ (W14): dunkler Kopf und Fuß, Startseite in Bändern der Vereinsfarbe
+   (Abschnitte trennen „abwechselnd“, Regel in stil.css), kräftige Überschriften. Die Stufen der
+   Regler stehen in stil.DESIGN_STYLE. */
+body { overflow-x: clip; }
+.marke { letter-spacing: .02em; }
+.menue-breit a { font-weight: 600; letter-spacing: .03em; }
+.termin-datum { border-radius: 0; }

@@ -1,0 +1,6 @@
+/* Design „Schlicht modern“ (W14): weißer Kopf ohne Zierlinie, Menü als Text, viel Weißraum, flache
+   Karten, große Fotos. Die Stufen der Regler stehen in stil.DESIGN_STYLE, hier nur, was kein Regler kann. */
+.kopf { box-shadow: 0 1px 0 var(--linie); }
+.marke { font-weight: 600; letter-spacing: -.01em; }
+main > section > h2, main > h1 { letter-spacing: -.01em; }
+.termin-datum { border-radius: 4px; }

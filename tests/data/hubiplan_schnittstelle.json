@@ -101,6 +101,11 @@
       "color": "text",
       "on_color": "text"
      },
+     "buttons": {
+      "?": "fehlt",
+      "color": "text",
+      "on_color": "text"
+     },
      "date": {
       "?": "fehlt",
       "color": "text",
@@ -120,6 +125,11 @@
        "from": "text",
        "to": "text"
       },
+      "on_color": "text"
+     },
+     "headings": {
+      "?": "fehlt",
+      "color": "text",
       "on_color": "text"
      },
      "line": {
@@ -291,15 +301,19 @@
       ]
      },
      "align": "fehlt|text",
+     "anchor": "fehlt|text",
+     "beside": "bool|fehlt",
      "bg": "text",
      "bic": "fehlt|text",
      "buttons": {
       "?": "fehlt",
       "?liste": [
        {
+        "icon": "text",
         "label": "text",
         "target": {
          "?": "null",
+         "anchor": "fehlt|text",
          "key": "text",
          "label": "fehlt|text",
          "slug": "fehlt|text",
@@ -594,6 +608,7 @@
         "caption": "fehlt|text",
         "day": "fehlt|text",
         "file_type": "fehlt|text",
+        "icon": "fehlt|text",
         "image": {
          "?": "fehlt|null",
          "alt": "text",
@@ -638,6 +653,12 @@
       "width": "zahl"
      },
      "name": "fehlt|text",
+     "page_layout": "fehlt|text",
+     "page_style": {
+      "?": "fehlt",
+      "heading_font": "text",
+      "page_title": "text"
+     },
      "percent": "fehlt|null|zahl",
      "photo": {
       "?": "fehlt",
@@ -756,6 +777,7 @@
      "side": "fehlt|text",
      "size": "fehlt|text|zahl",
      "space": "fehlt|text",
+     "split": "fehlt|text",
      "store_url": "fehlt|text",
      "style": "fehlt|text",
      "target": {
@@ -769,6 +791,7 @@
       "?liste": [
        {
         "button": "text",
+        "icon": "text",
         "image": {
          "?": "null",
          "alt": "text",
@@ -782,6 +805,7 @@
         },
         "target": {
          "?": "null",
+         "anchor": "fehlt|text",
          "key": "text",
          "label": "fehlt|text",
          "slug": "fehlt|text",
@@ -793,6 +817,7 @@
       ]
      },
      "title": "fehlt|text",
+     "tone": "fehlt|text",
      "unit": {
       "?": "fehlt",
       "name": "text",
@@ -893,6 +918,7 @@
     "style": "text",
     "target": {
      "?": "null",
+     "anchor": "fehlt|text",
      "key": "text",
      "label": "fehlt|text",
      "slug": "fehlt|text",
@@ -983,7 +1009,10 @@
     "nav_size": "fehlt|text",
     "nav_start": "bool|fehlt",
     "page_title": "fehlt|text",
+    "pattern": "fehlt|text",
+    "pattern_strength": "fehlt|text",
     "person_cards": "fehlt|text",
+    "photos": "fehlt|text",
     "portrait_placeholder": "fehlt|text",
     "ranking": "fehlt|text",
     "script_greeting": "bool|fehlt",
@@ -1001,6 +1030,7 @@
     "unit_title": "fehlt|text",
     "width": "fehlt|text"
    },
+   "tagline": "null|text",
    "theme": {
     "accent": "text",
     "on_accent": "text",
@@ -1457,15 +1487,19 @@
        ]
       },
       "align": "fehlt|text",
+      "anchor": "fehlt|text",
+      "beside": "bool|fehlt",
       "bg": "text",
       "bic": "fehlt|text",
       "buttons": {
        "?": "fehlt",
        "?liste": [
         {
+         "icon": "text",
          "label": "text",
          "target": {
           "?": "null",
+          "anchor": "fehlt|text",
           "key": "text",
           "label": "fehlt|text",
           "slug": "fehlt|text",
@@ -1760,6 +1794,7 @@
          "caption": "fehlt|text",
          "day": "fehlt|text",
          "file_type": "fehlt|text",
+         "icon": "fehlt|text",
          "image": {
           "?": "fehlt|null",
           "alt": "text",
@@ -1804,6 +1839,12 @@
        "width": "zahl"
       },
       "name": "fehlt|text",
+      "page_layout": "fehlt|text",
+      "page_style": {
+       "?": "fehlt",
+       "heading_font": "text",
+       "page_title": "text"
+      },
       "percent": "fehlt|null|zahl",
       "photo": {
        "?": "fehlt",
@@ -1922,6 +1963,7 @@
       "side": "fehlt|text",
       "size": "fehlt|text|zahl",
       "space": "fehlt|text",
+      "split": "fehlt|text",
       "store_url": "fehlt|text",
       "style": "fehlt|text",
       "target": {
@@ -1935,6 +1977,7 @@
        "?liste": [
         {
          "button": "text",
+         "icon": "text",
          "image": {
           "?": "null",
           "alt": "text",
@@ -1948,6 +1991,7 @@
          },
          "target": {
           "?": "null",
+          "anchor": "fehlt|text",
           "key": "text",
           "label": "fehlt|text",
           "slug": "fehlt|text",
@@ -1959,6 +2003,7 @@
        ]
       },
       "title": "fehlt|text",
+      "tone": "fehlt|text",
       "unit": {
        "?": "fehlt",
        "name": "text",
@@ -2074,15 +2119,19 @@
       ]
      },
      "align": "fehlt|text",
+     "anchor": "fehlt|text",
+     "beside": "bool|fehlt",
      "bg": "text",
      "bic": "fehlt|text",
      "buttons": {
       "?": "fehlt",
       "?liste": [
        {
+        "icon": "text",
         "label": "text",
         "target": {
          "?": "null",
+         "anchor": "fehlt|text",
          "key": "text",
          "label": "fehlt|text",
          "slug": "fehlt|text",
@@ -2377,6 +2426,7 @@
         "caption": "fehlt|text",
         "day": "fehlt|text",
         "file_type": "fehlt|text",
+        "icon": "fehlt|text",
         "image": {
          "?": "fehlt|null",
          "alt": "text",
@@ -2421,6 +2471,12 @@
       "width": "zahl"
      },
      "name": "fehlt|text",
+     "page_layout": "fehlt|text",
+     "page_style": {
+      "?": "fehlt",
+      "heading_font": "text",
+      "page_title": "text"
+     },
      "percent": "fehlt|null|zahl",
      "photo": {
       "?": "fehlt",
@@ -2539,6 +2595,7 @@
      "side": "fehlt|text",
      "size": "fehlt|text|zahl",
      "space": "fehlt|text",
+     "split": "fehlt|text",
      "store_url": "fehlt|text",
      "style": "fehlt|text",
      "target": {
@@ -2552,6 +2609,7 @@
       "?liste": [
        {
         "button": "text",
+        "icon": "text",
         "image": {
          "?": "null",
          "alt": "text",
@@ -2565,6 +2623,7 @@
         },
         "target": {
          "?": "null",
+         "anchor": "fehlt|text",
          "key": "text",
          "label": "fehlt|text",
          "slug": "fehlt|text",
@@ -2576,6 +2635,7 @@
       ]
      },
      "title": "fehlt|text",
+     "tone": "fehlt|text",
      "unit": {
       "?": "fehlt",
       "name": "text",
@@ -3130,15 +3190,19 @@
       ]
      },
      "align": "fehlt|text",
+     "anchor": "fehlt|text",
+     "beside": "bool|fehlt",
      "bg": "text",
      "bic": "fehlt|text",
      "buttons": {
       "?": "fehlt",
       "?liste": [
        {
+        "icon": "text",
         "label": "text",
         "target": {
          "?": "null",
+         "anchor": "fehlt|text",
          "key": "text",
          "label": "fehlt|text",
          "slug": "fehlt|text",
@@ -3433,6 +3497,7 @@
         "caption": "fehlt|text",
         "day": "fehlt|text",
         "file_type": "fehlt|text",
+        "icon": "fehlt|text",
         "image": {
          "?": "fehlt|null",
          "alt": "text",
@@ -3477,6 +3542,12 @@
       "width": "zahl"
      },
      "name": "fehlt|text",
+     "page_layout": "fehlt|text",
+     "page_style": {
+      "?": "fehlt",
+      "heading_font": "text",
+      "page_title": "text"
+     },
      "percent": "fehlt|null|zahl",
      "photo": {
       "?": "fehlt",
@@ -3595,6 +3666,7 @@
      "side": "fehlt|text",
      "size": "fehlt|text|zahl",
      "space": "fehlt|text",
+     "split": "fehlt|text",
      "store_url": "fehlt|text",
      "style": "fehlt|text",
      "target": {
@@ -3608,6 +3680,7 @@
       "?liste": [
        {
         "button": "text",
+        "icon": "text",
         "image": {
          "?": "null",
          "alt": "text",
@@ -3621,6 +3694,7 @@
         },
         "target": {
          "?": "null",
+         "anchor": "fehlt|text",
          "key": "text",
          "label": "fehlt|text",
          "slug": "fehlt|text",
@@ -3632,6 +3706,7 @@
       ]
      },
      "title": "fehlt|text",
+     "tone": "fehlt|text",
      "unit": {
       "?": "fehlt",
       "name": "text",

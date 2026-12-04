@@ -9,7 +9,7 @@ from django.views.decorators.http import require_GET
 from ..site import (
     Site,
 )
-from .aufbau import HOME_SECTIONS, _layout
+from .aufbau import HOME_SECTIONS, _layout, flat
 from .beitraege import POST_KINDS, _posts, has_posts
 from .ergebnisse import _home_results, _results_on
 from .rahmen import _page, site_view
@@ -20,7 +20,8 @@ from .termine import _events, _upcoming
 @site_view()
 def start(request, site: Site):
     layout = _layout(site)
-    home = [s["kind"] for s in layout if s["kind"] in HOME_SECTIONS]
+    einzeln = flat(layout)
+    home = [s["kind"] for s in einzeln if s["kind"] in HOME_SECTIONS]
     greeting = _random_title_image(site, site.info.get("greeting") or None)
     events = _upcoming(_events(site), 3) if "events" in home and site.block("events") else []
     honors = (
@@ -40,9 +41,9 @@ def start(request, site: Site):
             "abschnitte_seite": [s for s in layout if s.get("column") == "side"],
             "abschnitte_haupt": [s for s in layout if s.get("column") != "side"],
             # Für Designpakete mit eigener start.html: nur die Vorlagen wie bisher
-            "sections": [s["vorlage"] for s in layout],
-            "sections_side": [s["vorlage"] for s in layout if s.get("column") == "side"],
-            "sections_main": [s["vorlage"] for s in layout if s.get("column") != "side"],
+            "sections": [s["vorlage"] for s in einzeln],
+            "sections_side": [s["vorlage"] for s in einzeln if s.get("column") == "side"],
+            "sections_main": [s["vorlage"] for s in einzeln if s.get("column") != "side"],
             "greeting_title": bool(greeting and greeting.get("title") and "greeting" in home),
             "carousel": bool(
                 greeting and "carousel" in home and len(greeting.get("gallery") or []) > 1
