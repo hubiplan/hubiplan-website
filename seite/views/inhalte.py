@@ -20,10 +20,11 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .. import api, markdown
 from ..hilfen import anzeige
+from ..hilfen.menue import ANKER
 from ..site import (
     Site,
 )
-from .aufbau import _page_layout
+from .aufbau import _page_layout, flat
 from .rahmen import _page, site_view
 from .termine import _event
 
@@ -147,8 +148,12 @@ def _text_page(request, site: Site, slug: str, event_url: bool):
     # Titelbild (G6) steht immer über der Überschrift, nicht zwischen den Abschnitten
     cover = next((x for x in sections if isinstance(x, dict) and x.get("kind") == "cover"), None)
     layout = _page_layout(site, [x for x in sections if x is not cover])
+    # Gestaltung je Seite (W12): vor dem Zeichnen, damit Schrift und Seitentitel stimmen
+    body = next((x for x in sections if isinstance(x, dict) and x.get("kind") == "body"), {})
+    site.use_page_style(body.get("page_style"))
     # Auch ohne weitere Abschnitte gelten Breite und Hintergrund des Textes der Seite (#77)
     custom = any(s["kind"] != "body" or s["klassen"] or s["stil"] for s in layout)
+    aufbau = _aufbau(layout) if custom else {}
     return _page(
         request,
         "seite/textseite.html",
@@ -157,9 +162,42 @@ def _text_page(request, site: Site, slug: str, event_url: bool):
             "page": data,
             "veranstaltung": veranstaltung,
             "abschnitte": layout if custom else [],
+            **aufbau,
             "titelbild": cover if cover and isinstance(cover.get("image"), dict) else None,
         },
     )
+
+
+def _aufbau(layout: list[dict]) -> dict:
+    """Aufbau der Textseite (HUBIplan W6 f, am Abschnitt „body“): mit Randspalte stehen
+    Abschnitte der Spalte „side“ daneben (auf dem Handy darunter), mit Inhaltsverzeichnis
+    führt eine Liste zu den Abschnitten mit Überschrift. Ohne Angabe: einspaltig wie bisher."""
+    body = next((s for s in flat(layout) if s.get("kind") == "body"), {})
+    art = body.get("page_layout")
+    if art == "aside":
+        rand = [s for s in layout if s.get("column") == "side"]
+        if rand:
+            return {
+                "abschnitte_haupt": [s for s in layout if s.get("column") != "side"],
+                "abschnitte_rand": rand,
+            }
+    if art == "toc":
+        vergeben = {s["anchor"] for s in flat(layout) if isinstance(s.get("anchor"), str)}
+        eintraege = []
+        for n, s in enumerate(flat(layout), 1):
+            titel = s.get("title")
+            if s.get("kind") == "body" or not isinstance(titel, str) or not titel.strip():
+                continue
+            anker = s.get("anchor")
+            if not (isinstance(anker, str) and ANKER.match(anker)):
+                anker = f"abschnitt-{n}"
+                if anker in vergeben:
+                    continue
+                s["anchor"] = anker
+            eintraege.append({"titel": titel, "anker": anker})
+        if len(eintraege) >= 2:
+            return {"inhaltsverzeichnis": eintraege}
+    return {}
 
 
 def _contact_recipient(recipients: list, wanted: str) -> dict | None:

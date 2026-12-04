@@ -1,4 +1,4 @@
-{% extends "seite/basis.html" %}{% load seite %}
+{% extends "seite/basis.html" %}{% load seite i18n %}
 {% block titel %}{{ page.title }} · {% endblock %}
 {% block inhalt %}
 {% if titelbild %}{% include "seite/titelbild.html" %}{% endif %}
@@ -6,6 +6,7 @@
 <h1>{{ page.title }}</h1>
 {% if veranstaltung %}{% include "seite/veranstaltung.html" %}{% endif %}
 {# Abschnitte aus HUBIplan (G4); ohne eigene Abschnitte wie bisher Bild und Text #}
-{% if abschnitte %}{% for s in abschnitte %}{% include s.vorlage with abschnitt=s %}{% endfor %}{% else %}<div class="seite-text">{% include "seite/seite_text.html" %}</div>{% endif %}
+{% if abschnitte %}{% if inhaltsverzeichnis %}<nav class="inhaltsverzeichnis" aria-labelledby="inhalt-der-seite"><h2 id="inhalt-der-seite">{% translate "Inhalt der Seite" %}</h2><ol>{% for e in inhaltsverzeichnis %}<li><a href="#{{ e.anker }}">{{ e.titel }}</a></li>{% endfor %}</ol></nav>{% endif %}
+{% if abschnitte_rand %}<div class="textseite-spalten"><div class="textseite-haupt">{% for s in abschnitte_haupt %}{% include s.vorlage with abschnitt=s %}{% endfor %}</div><aside class="textseite-rand" aria-label="{% translate "Ergänzungen" %}">{% for s in abschnitte_rand %}{% include s.vorlage with abschnitt=s %}{% endfor %}</aside></div>{% else %}{% for s in abschnitte %}{% include s.vorlage with abschnitt=s %}{% endfor %}{% endif %}{% else %}<div class="seite-text">{% include "seite/seite_text.html" %}</div>{% endif %}
 </div>
 {% endblock %}

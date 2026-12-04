@@ -104,6 +104,8 @@ ALIGNS = {"center": "abschnitt-mittig"}
 SPACES = {"compact": "abschnitt-eng", "generous": "abschnitt-weit"}
 EDGES = {"slant": "kante-schraeg", "wave": "kante-welle"}
 FOCUS = {"top": "top", "bottom": "bottom"}
+# W10: Fotos dieses Abschnitts in Originalfarben, auch wenn der Regler „Fotos“ sie einfärbt
+TONES = {"original": "abschnitt-originalfarben"}
 
 
 def _photo(site: Site, s: dict) -> tuple[list[str], str] | None:
@@ -136,7 +138,7 @@ def _look(site: Site, s: dict) -> dict:
         klassen[:] = [k for k in klassen if k in ("abschnitt-text", "abschnitt-voll")]
         klassen.append(LOOKS[s["look"]])
         look["stil"] = ""
-    for field, table in (("align", ALIGNS), ("space", SPACES)):
+    for field, table in (("align", ALIGNS), ("space", SPACES), ("tone", TONES)):
         if s.get(field) in table:
             klassen.append(table[s[field]])
     if s.get("edge") in EDGES and "abschnitt-farbig" in klassen:
@@ -217,7 +219,7 @@ def _layout(site: Site) -> list[dict]:
             {"key": k, "kind": k, "column": "side" if k in SIDE_SECTIONS else "main"}
             for k in _home(site)
         ]
-    return _layout_entries(site, layout)
+    return rows(_layout_entries(site, layout))
 
 
 def _countdown(s: dict) -> dict | None:
@@ -299,6 +301,63 @@ def _layout_entries(site: Site, layout: list) -> list[dict]:
     return result
 
 
+# Abschnitte nebeneinander (webseite-individueller W11): HUBIplan setzt ``beside`` nur bei
+# erlaubten Arten in derselben Spalte, höchstens drei je Reihe; hier wird nur gruppiert.
+ROW_SPLITS = {"wide_first": "teilung-2-1", "wide_last": "teilung-1-2"}
+ROW_MAX = 3
+
+
+def rows(entries: list[dict]) -> list[dict]:
+    """Fasst Abschnitte mit ``beside`` und ihren Vorgänger zu einer Reihe zusammen. Eine Reihe
+    ist ein Eintrag mit der Vorlage ``reihe.html``; die Abschnitte darin behalten ihre Gestaltung,
+    nur die Breite übernimmt die Reihe."""
+    result: list[dict] = []
+    for entry in entries:
+        last = result[-1] if result else None
+        if (
+            entry.get("beside") is True
+            and last is not None
+            and last.get("column") == entry.get("column")
+        ):
+            members = last["reihe"] if last.get("kind") == "reihe" else [last]
+            if len(members) < ROW_MAX:
+                if last.get("kind") != "reihe":
+                    result[-1] = last = _row(members)
+                members.append(_in_row(entry))
+                last["klassen"][1] = f"reihe-{len(members)}"
+                if len(members) == 3:
+                    last["klassen"][2:] = []
+                continue
+        result.append(entry)
+    return result
+
+
+def flat(entries: list[dict]) -> list[dict]:
+    """Die Abschnitte ohne Reihen, etwa für Designpakete mit eigener ``start.html``."""
+    return [m for e in entries for m in (e["reihe"] if e.get("kind") == "reihe" else [e])]
+
+
+def _in_row(entry: dict) -> dict:
+    klassen = [k for k in entry["klassen"] if k not in ("abschnitt-text", "abschnitt-voll")]
+    return {**entry, "klassen": klassen}
+
+
+def _row(members: list[dict]) -> dict:
+    first = members[0]
+    members[0] = _in_row(first)
+    klassen = ["reihe", "reihe-1"]
+    if first.get("split") in ROW_SPLITS:
+        klassen.append(ROW_SPLITS[first["split"]])
+    return {
+        "kind": "reihe",
+        "vorlage": "seite/start/reihe.html",
+        "column": first.get("column"),
+        "reihe": members,
+        "klassen": klassen,
+        "stil": "",
+    }
+
+
 # Feste Blöcke der Seite einer Untereinheit (HUBIplan ab #491) → Vorlage unter seite/einheit/
 UNIT_BLOCKS = {
     "body": "text",
@@ -348,4 +407,4 @@ def _page_layout(site: Site, sections: list) -> list[dict]:
             result.append({**s, "vorlage": "seite/seite_text.html", **_look(site, s)})
         elif isinstance(s, dict) and s.get("kind") in CUSTOM_SECTIONS:
             result.extend(_layout_entries(site, [s]))
-    return result
+    return rows(result)

@@ -10,7 +10,8 @@
     <a class="marke" href="{% url 'start' %}">
       {# hubiplan #557: Größe nach Höhe und Breite der Anzeige, ohne feste Maße (breite Logos) #}
       {% kopflogo site site.info.logo_url as logo %}{% if logo %}<img{{ logo }} alt="">{% endif %}
-      <span>{% if site %}{{ site.info.name }}{% else %}{% translate "Vereinswebseite" %}{% endif %}<span class="nur-vorlesen"> – {% translate "zur Startseite" %}</span></span>
+      {# Zusatzzeile unter dem Namen (webseite-individueller W6 a): Motto, Ort, „seit 1920“ #}
+      <span>{% if site %}{{ site.info.name }}{% if site.info.tagline %}<small class="marke-zeile">{{ site.info.tagline }}</small>{% endif %}{% else %}{% translate "Vereinswebseite" %}{% endif %}<span class="nur-vorlesen"> – {% translate "zur Startseite" %}</span></span>
     </a>
     {% endif %}
     {% if punkte %}{% menue_teile punkte as teile %}{% with suche=site.style.search|default:"nav" %}

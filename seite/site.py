@@ -20,6 +20,7 @@ from . import api, designpaket, stil
 from .farben import (
     DARK,
     HEX,
+    contrast,
     gradient_css,
     link_color,
     link_color_dark,
@@ -53,6 +54,9 @@ DESIGNS = {
     "sidebar": _("Seitenleiste"),
     "stage": _("Bühne"),
     "newspaper": _("Zeitung"),
+    "simple": _("Schlicht modern"),
+    "bold": _("Kräftig dunkel"),
+    "club": _("Verein klassisch"),
 }
 DEFAULT_DESIGN = "classic"
 # Sprachen der Webseite (Vereinsdaten werden nicht übersetzt)
@@ -61,6 +65,8 @@ COLOR_ROLES = ("header", "nav", "line", "footer", "band", "band2", "date")
 # Rollen für Text, Flächen und Hintergrund (HUBIplan ab 10.11.2026): nur gesetzt, wenn
 # gewählt; sie überschreiben die Variablen aus seite.css
 COMMON_ROLES = {"text": "text", "muted": "text-leise", "surface": "flaeche", "background": "grund"}
+# Farbrollen für Überschriften und Knöpfe (webseite-individueller W6 e): nur gesetzt, wenn gewählt
+ACCENT_ROLES = ("headings", "buttons")
 # Rollen, die statt einer Farbe einen Verlauf haben können (verlauf.css)
 GRADIENT_ROLES = ("header", "footer", "band", "band2", "line")
 
@@ -207,22 +213,94 @@ class Site:
     def style(self) -> dict[str, str]:
         """Verstellte Stilregler aus HUBIplan (geprüft, ohne die vom Design gesperrten)."""
         if "_style" not in self.cache:
-            style = stil.clean(self.info.get("style"), self.design)
+            # Vorgaben des Designs (W14) gelten, solange der Regler nicht verstellt ist
+            given = self.info.get("style")
+            given = given if isinstance(given, dict) else {}
+            preset = {} if self.package is not None else stil.DESIGN_STYLE.get(self.design, {})
+            style = stil.clean({**preset, **given}, self.design)
             # Designpakete bringen eigenes CSS mit festen Farben mit: dort bleibt es hell
             if self.package is not None:
                 style.pop("dark", None)
             self.cache["_style"] = style
         return self.cache["_style"]
 
+    # Gestaltung je Seite (HUBIplan W12): nur Regler für den Inhalt, nie Kopf, Menü und Fuß
+    PAGE_STYLE_KEYS = (
+        "font",
+        "heading_font",
+        "headings",
+        "heading_align",
+        "page_title",
+        "cards",
+        "corners",
+        "spacing",
+        "sections",
+        "photos",
+    )
+
+    def use_page_style(self, values) -> None:
+        """Abweichende Regler einer Textseite für diese Anfrage über die der Webseite legen."""
+        if not isinstance(values, dict):
+            return
+        own = {k: v for k, v in values.items() if k in self.PAGE_STYLE_KEYS}
+        if not own:
+            return
+        base = self.info.get("style") if isinstance(self.info.get("style"), dict) else {}
+        style = stil.clean({**base, **own}, self.design)
+        if self.package is not None:
+            style.pop("dark", None)
+        self.cache["_style"] = style
+
     @property
     def style_attrs(self) -> str:
-        attrs = stil.attrs(self.style)
+        style = self.style
+        if style.get("pattern") not in (None, "none") and not self.pattern_alpha:
+            # Muster würde die Schrift schlechter lesbar machen: weglassen (W13)
+            style = {k: v for k, v in style.items() if k not in ("pattern", "pattern_strength")}
+        attrs = stil.attrs(style)
+        if "headings" in self.accent_colors:
+            attrs += ' data-farbe-ueberschrift="on"'
         fonts = self.font_stacks
         if "text" in fonts:
             attrs += ' data-st-font-own="on"'
         if "heading" in fonts:
             attrs += ' data-st-heading-font-own="on"'
         return attrs
+
+    @property
+    def pattern_url(self) -> str | None:
+        """Wappen für das Muster (W13), nur über diese Seite und ohne Zeichen, die im CSS
+        ``url("…")`` etwas bedeuten."""
+        if self.style.get("pattern") not in ("crest", "crest_large"):
+            return None
+        url = self.local(self.info.get("logo_url"))
+        return url if url and SAFE_URL.match(url) else None
+
+    @property
+    def pattern_alpha(self) -> float:
+        """Deckkraft des Musters (W13): die stärkste Stufe, bei der die Schrift auf jeder farbigen
+        Fläche (Rollen und Hauptfarbe) so lesbar bleibt wie verlangt (4,5:1, bei „Kontrast
+        erhöht“ 7:1). Das Muster mischt die Schriftfarbe in die Fläche, schlimmstenfalls überall;
+        reicht es schon ohne Muster nicht, bleibt es weg. Sonst 0: kein Muster."""
+        pattern = self.style.get("pattern")
+        if pattern in (None, "none") or (pattern.startswith("crest") and not self.pattern_url):
+            return 0.0
+        target = 7.0 if self.style.get("contrast") == "on" else 4.5
+        t = self.theme
+        pairs = [*self.colors.values(), (t["primary"], t["on_primary"])]
+        for alpha in stil.PATTERN_ALPHA[self.style.get("pattern_strength", "faint")]:
+            if all(contrast(on, stil.mix(on, color, alpha)) >= target for color, on in pairs):
+                return alpha
+        return 0.0
+
+    @property
+    def pattern_vars(self) -> str:
+        """CSS-Variablen des Musters (nur geprüfte Werte, sicher im <style>)."""
+        alpha = self.pattern_alpha
+        if not alpha:
+            return ""
+        url = self.pattern_url
+        return f";--st-muster-deckung:{alpha}" + (f';--st-muster:url("{url}")' if url else "")
 
     @property
     def font_stacks(self) -> dict[str, str]:
@@ -414,6 +492,18 @@ class Site:
         return result
 
     @property
+    def accent_colors(self) -> dict[str, tuple[str, str]]:
+        """Gewählte Farben für Überschriften und Knöpfe (W6 e) mit Schrift darauf; nur geprüfte."""
+        result = {}
+        for role in ACCENT_ROLES:
+            item = self._given_roles.get(role)
+            color = item.get("color") if isinstance(item, dict) else None
+            on = item.get("on_color") if isinstance(item, dict) else None
+            if all(isinstance(v, str) and HEX.match(v) for v in (color, on)):
+                result[role] = (color.lower(), text_on(color.lower(), on.lower()))
+        return result
+
+    @property
     def gradients(self) -> dict[str, str]:
         """Verläufe je Rolle als CSS (nur geprüfte Farben und bekannte Richtungen)."""
         result = {}
@@ -487,6 +577,18 @@ class Site:
             parts.append(f"--link:{link_color(primary, grund, surface, target=target)}")
         if self.style.get("dark") == "auto" and HEX.match(primary or ""):
             parts.append(f"--link-dunkel:{link_color_dark(primary, target)}")
+        # Überschriften in eigener Farbe (W6 e): wie Links gegen Fläche und Seitengrund
+        # abgedunkelt, bis sie 4,5 : 1 (bei „Kontrast erhöht“ 7 : 1) erreichen
+        accent = self.accent_colors
+        if "headings" in accent:
+            heading = accent["headings"][0]
+            parts.append(
+                f"--ueberschrift:{link_color(heading, grund, common.get('surface'), target=target)}"
+            )
+            if self.style.get("dark") == "auto":
+                parts.append(f"--ueberschrift-dunkel:{link_color_dark(heading, target)}")
+        if "buttons" in accent:
+            parts.append(f"--knopf:{accent['buttons'][0]};--auf-knopf:{accent['buttons'][1]}")
         # Datumsfarbe als Schrift (Countdown, Zeitstrahl; UX-Audit 16.11. WS-04): wie die
         # Linkfarbe gegen Fläche und Seitengrund gerechnet, im Dunkeln aufgehellt
         date = self.colors["date"][0]

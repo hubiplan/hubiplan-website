@@ -26,6 +26,15 @@ msgstr "Stage"
 msgid "Zeitung"
 msgstr "Newspaper"
 
+msgid "Schlicht modern"
+msgstr "Simple modern"
+
+msgid "Kräftig dunkel"
+msgstr "Bold dark"
+
+msgid "Verein klassisch"
+msgstr "Club classic"
+
 msgid "Einheiten"
 msgstr "Units"
 
@@ -1209,3 +1218,9 @@ msgid "%(n)s Kommentar lesen"
 msgid_plural "%(n)s Kommentare lesen"
 msgstr[0] "Read %(n)s comment"
 msgstr[1] "Read %(n)s comments"
+
+msgid "Inhalt der Seite"
+msgstr "Contents of the page"
+
+msgid "Ergänzungen"
+msgstr "Additional information"

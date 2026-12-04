@@ -260,7 +260,12 @@ def iban(value) -> str:
 @register.filter
 def hat_art(abschnitte, kind: str) -> bool:
     """Gibt es unter den Abschnitten einen dieser Art? (z. B. Bilder → Bildfenster laden)"""
-    return any(isinstance(s, dict) and s.get("kind") == kind for s in abschnitte or [])
+    for s in abschnitte or []:
+        if isinstance(s, dict) and s.get("kind") == "reihe" and hat_art(s.get("reihe"), kind):
+            return True
+        if isinstance(s, dict) and s.get("kind") == kind:
+            return True
+    return False
 
 
 # Webseite #145 (long_tables=columns): ab so vielen Zeilen lohnen zwei Spalten nebeneinander

@@ -1,0 +1,10 @@
+/* Design „Verein klassisch“ (W14): Kopf mit Wappen links, Name und Zusatzzeile darunter, Menü als
+   Leiste in Vereinsfarbe, ausführlicher Fuß mit Wappen. Die Stufen der Regler stehen in
+   stil.DESIGN_STYLE. */
+.marke { font-size: 1.25rem; }
+.marke img { width: 64px; height: 64px; }
+.marke-zeile { margin-top: .15rem; }
+@media (min-width: 64rem) {
+  .marke { font-size: 1.45rem; }
+  .marke img { width: 76px; height: 76px; }
+}
