@@ -70,5 +70,5 @@ def test_karten_regeln():
     css = (STATIC / "stil.css").read_text()
     assert ".ehrungen-karten { list-style: none;" in css
     assert "border-top: 3px solid var(--st-kasten)" in css
-    assert "letter-spacing: .18em; text-transform: uppercase; color: var(--st-kasten)" in css
+    assert "letter-spacing: .18em; text-transform: uppercase; color: var(--datum-text)" in css
     assert ".ehrungen-karten { grid-template-columns: minmax(0, 1fr); gap: 14px; }" in css
