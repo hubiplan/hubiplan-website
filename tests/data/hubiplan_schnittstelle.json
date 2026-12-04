@@ -963,6 +963,7 @@
     "nav": "fehlt|text",
     "nav_active": "fehlt|text",
     "nav_case": "fehlt|text",
+    "nav_group": "bool|fehlt",
     "nav_mobile": "fehlt|text",
     "nav_size": "fehlt|text",
     "nav_start": "bool|fehlt",

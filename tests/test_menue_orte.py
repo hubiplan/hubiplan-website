@@ -119,3 +119,47 @@ def test_marke_fuehrt_hoerbar_zur_startseite(client, hubiplan):
     html = seite(client)
     marke = re.search(r'<a class="marke[^"]*" href="/">.*?</a>', html, re.S).group(0)
     assert "zur Startseite" in marke and "nur-vorlesen" in marke
+
+
+def _langes_menue(hubiplan, anzahl=9):
+    keys = ["posts", "events", "board", "honors", "history"]
+    keys += ["offices", "statutes", "gallery", "contact"]
+    hubiplan.info["nav"] = [
+        {"key": k, "label": f"Punkt {i + 1}"} for i, k in enumerate(keys[:anzahl])
+    ]
+
+
+def test_langes_menue_bleibt_ohne_regler_einzeln(client, hubiplan):
+    _langes_menue(hubiplan)
+    html = breit(seite(client, "/termine/"))
+    assert "untermenue" not in html and ">Verein<" not in html
+
+
+def test_menue_buendeln_ab_acht_punkten(client, hubiplan):
+    """UX-Evaluation 04.12.2026: hintere Punkte unter „Verein ▾“, nur am Bildschirm."""
+    _langes_menue(hubiplan)
+    hubiplan.info["style"] = {"nav_group": True}
+    html = seite(client, "/termine/")
+    leiste = breit(html)
+    muster = r'<details class="untermenue"><summary>Verein</summary>.*?</details>'
+    gruppe = re.search(muster, leiste, re.S)
+    assert gruppe, leiste
+    for name in ("Punkt 7", "Punkt 8", "Punkt 9"):
+        assert name in gruppe.group(0)
+    for name in ("Punkt 1", "Punkt 6"):
+        assert name in leiste and name not in gruppe.group(0)
+    # Handymenü wie angeordnet, ohne „Verein“
+    assert ">Verein<" not in handy(html) and "Punkt 9" in handy(html)
+
+
+def test_menue_buendeln_erst_ab_acht(client, hubiplan):
+    _langes_menue(hubiplan, 7)
+    hubiplan.info["style"] = {"nav_group": True}
+    assert ">Verein<" not in breit(seite(client, "/termine/"))
+
+
+def test_gebuendelte_seite_ist_aktiv(client, hubiplan):
+    _langes_menue(hubiplan)
+    hubiplan.info["style"] = {"nav_group": True}
+    leiste = breit(seite(client, "/kontakt/"))
+    assert '<summary class="aktiv">Verein</summary>' in leiste
