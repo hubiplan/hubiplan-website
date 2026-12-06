@@ -229,3 +229,15 @@ def test_vorschau_weitere_adressen_aus_der_einstellung(client, hubiplan, setting
     )
     assert "nicht" not in mw.csp_preview
     assert "frame-ancestors 'none'" in mw.csp
+
+
+def test_altes_vorschau_cookie_mit_merkmalen_geloescht(client, hubiplan, settings):
+    """Sicherheitsprüfung 06.12.2026, L-07: Auch der zweite Lösch-Kopf unter „/“ trägt
+    HttpOnly und (wenn eingestellt) Secure."""
+    from seite.views import vorschau
+
+    settings.BASE_PATH = "/verein"
+    settings.PREVIEW_COOKIE_SECURE = True
+    response = vorschau.preview_end(client.get("/").wsgi_request)
+    kopf = response["Set-Cookie"]
+    assert "Path=/;" in kopf and "HttpOnly" in kopf and kopf.endswith("; Secure")

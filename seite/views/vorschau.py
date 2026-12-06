@@ -152,9 +152,10 @@ def preview_end(request):
     if main != "/":
         # Ein früher unter „/“ gesetztes Cookie ebenfalls löschen (zweiter Set-Cookie-Kopf;
         # response.cookies kennt je Name nur einen Eintrag)
+        # Mit denselben Merkmalen wie beim Setzen (Sicherheitsprüfung 06.12.2026, L-07)
         response["Set-Cookie"] = (
             f"{PREVIEW_COOKIE}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; Path=/; "
-            "SameSite=Lax"
+            "HttpOnly; SameSite=Lax" + ("; Secure" if settings.PREVIEW_COOKIE_SECURE else "")
         )
     response["Cache-Control"] = "private, no-store"
     return response
