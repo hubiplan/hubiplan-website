@@ -11,5 +11,6 @@
     {% if abschnitt.bic %}<dt>{% translate "BIC" %}</dt><dd>{{ abschnitt.bic }}</dd>{% endif %}
     {% if abschnitt.purpose %}<dt>{% translate "Verwendungszweck" %}</dt><dd>{{ abschnitt.purpose }}</dd>{% endif %}
   </dl>{% endif %}
+  {% with ziel=abschnitt.form_url|web_ziel %}{% if ziel %}<p><a class="knopf" href="{{ ziel }}">{% translate "Online spenden" %}</a></p>{% endif %}{% endwith %}
   {% with link=abschnitt.url|web_ziel %}{% if link %}<p><a class="knopf" href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ abschnitt.label|default:_("Jetzt spenden") }}<span aria-hidden="true"> ↗</span><span class="nur-vorlesen"> {% translate "(öffnet in neuem Fenster)" %}</span></a></p>{% endif %}{% endwith %}
 </section>

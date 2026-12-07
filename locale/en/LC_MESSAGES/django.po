@@ -840,6 +840,9 @@ msgstr "BIC"
 msgid "Verwendungszweck"
 msgstr "Payment reference"
 
+msgid "Online spenden"
+msgstr "Donate online"
+
 msgid "Jetzt spenden"
 msgstr "Donate now"
 

@@ -502,6 +502,7 @@
      },
      "file_type": "fehlt|text",
      "focus": "fehlt|text",
+     "form_url": "fehlt|text",
      "goal": "fehlt|null|zahl",
      "head": {
       "?": "fehlt",
@@ -1688,6 +1689,7 @@
       },
       "file_type": "fehlt|text",
       "focus": "fehlt|text",
+      "form_url": "fehlt|text",
       "goal": "fehlt|null|zahl",
       "head": {
        "?": "fehlt",
@@ -2320,6 +2322,7 @@
      },
      "file_type": "fehlt|text",
      "focus": "fehlt|text",
+     "form_url": "fehlt|text",
      "goal": "fehlt|null|zahl",
      "head": {
       "?": "fehlt",
@@ -3391,6 +3394,7 @@
      },
      "file_type": "fehlt|text",
      "focus": "fehlt|text",
+     "form_url": "fehlt|text",
      "goal": "fehlt|null|zahl",
      "head": {
       "?": "fehlt",
