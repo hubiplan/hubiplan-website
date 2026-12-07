@@ -28,6 +28,7 @@ def test_inhalte(client, hubiplan):
             "percent": 46,
             "label": "",
             "url": "https://example.org/spenden",
+            "form_url": "https://verein.example.org/spenden/k3Y",
         },
         {
             "key": "c:h",
@@ -102,6 +103,8 @@ def test_inhalte(client, hubiplan):
     assert "Jetzt Mitglied werden</a>" in html
     assert "DE02 1203 0000 0000 2020 51" in html and "2.300 € von 5.000 € gesammelt" in html
     assert 'style="width:46%"' in html and "Jetzt spenden" in html
+    knopf = '<a class="knopf" href="https://verein.example.org/spenden/k3Y">Online spenden</a>'
+    assert knopf in html
     assert "<dt>Dienstag</dt>" in html and "nur Luftgewehr" in html
     assert '<div class="spalten-paar">' in html and "<h3>Links</h3>" in html
     assert '<th scope="col">Beitrag</th>' in html and "<td>60 €</td>" in html
