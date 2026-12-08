@@ -6,6 +6,7 @@ import re
 
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
+from django.utils.translation import gettext_lazy as _
 
 from ..farben import gradient_css, text_on, text_on_all
 from ..site import SAFE_URL, Site
@@ -81,6 +82,8 @@ CUSTOM_SECTIONS = {
     "downloads": "downloads",
     "unit_honors": "majestaeten_einheit",
     "competition": "wettbewerb",
+    "team": "mannschaft",
+    "matches": "spiele",
     "albums": "alben",
     "posts": "neueste_beitraege",
     "app": "app",
@@ -222,6 +225,75 @@ def _layout(site: Site) -> list[dict]:
     return rows(_layout_entries(site, layout))
 
 
+# Mannschaften (Spielbetrieb): Wochentage der Trainingszeiten, Montag zuerst
+WOCHENTAGE = (
+    _("Montag"),
+    _("Dienstag"),
+    _("Mittwoch"),
+    _("Donnerstag"),
+    _("Freitag"),
+    _("Samstag"),
+    _("Sonntag"),
+)
+AUSGANG = {"win": "sieg", "draw": "remis", "loss": "niederlage"}
+
+
+def _spiel(m) -> dict | None:
+    """Ein Spiel aus „Mannschaft“ oder „Spiele am Wochenende“; ohne lesbaren Anpfiff fällt es weg."""
+    if not isinstance(m, dict):
+        return None
+    start = parse_datetime(m.get("starts_at") or "") if isinstance(m.get("starts_at"), str) else None
+    if start is None:
+        return None
+    if timezone.is_naive(start):
+        start = timezone.make_aware(start)
+    text = lambda key: m.get(key) if isinstance(m.get(key), str) else ""  # noqa: E731
+    return {
+        "team": text("team"),
+        "title": text("title"),
+        "opponent": text("opponent"),
+        "venue_label": text("venue_label"),
+        "kind_label": text("kind_label"),
+        "location": text("location"),
+        "start": timezone.localtime(start),
+        "cancelled": m.get("cancelled") is True,
+        "result": text("result"),
+        "ausgang": AUSGANG.get(m.get("outcome"), ""),
+    }
+
+
+def _spiele(rows) -> list[dict]:
+    if not isinstance(rows, list):
+        return []
+    return [s for s in (_spiel(m) for m in rows) if s]
+
+
+def _mannschaft(team) -> dict | None:
+    if not isinstance(team, dict) or not isinstance(team.get("name"), str):
+        return None
+    trainings = []
+    for g in team.get("trainings") or []:
+        if not isinstance(g, dict) or not isinstance(g.get("weekday"), int):
+            continue
+        if not 0 <= g["weekday"] <= 6:
+            continue
+        trainings.append(
+            {
+                "day": WOCHENTAGE[g["weekday"]],
+                "time": f"{g.get('starts_at') or ''}–{g.get('ends_at') or ''}",
+                "location": g.get("location") if isinstance(g.get("location"), str) else "",
+            }
+        )
+    return {
+        "name": team["name"],
+        "league": team.get("league") if isinstance(team.get("league"), str) else "",
+        "age_group": team.get("age_group") if isinstance(team.get("age_group"), str) else "",
+        "trainings": trainings,
+        "upcoming": _spiele(team.get("upcoming")),
+        "last": _spiele(team.get("last")),
+    }
+
+
 def _countdown(s: dict) -> dict | None:
     """Countdown (HUBIplan ab 14.11.2026): Ziel mit Zeitzone; der Browser zählt weiter
     (countdown.js). Ohne Skript steht der Stand beim Laden da. Nach Ablauf verschwindet
@@ -286,6 +358,16 @@ def _layout_entries(site: Site, layout: list) -> list[dict]:
             if not isinstance(comp, dict) or not TOKEN.match(str(comp.get("id", ""))):
                 continue
             entry["competition"] = _wettbewerb(comp)
+        elif kind == "team":
+            team = _mannschaft(s.get("team"))
+            if team is None:
+                continue
+            entry["team"] = team
+        elif kind == "matches":
+            spiele = _spiele(s.get("matches"))
+            if not spiele:
+                continue
+            entry["spiele"] = spiele
         elif kind == "app":
             login = s.get("login_url") if isinstance(s.get("login_url"), str) else ""
             if not login.startswith(("https://", "http://")):

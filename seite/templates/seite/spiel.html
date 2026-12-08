@@ -1,0 +1,5 @@
+{% load i18n %}<li class="spiel{% if s.cancelled %} spiel-abgesagt{% endif %}">
+  <p class="klein">{{ s.start|date:"D, j. F, H:i" }}{% if s.venue_label %} · {{ s.venue_label }}{% endif %}{% if s.kind_label %} · {{ s.kind_label }}{% endif %}{% if s.cancelled %} · <span class="zustand">{% translate "abgesagt" %}</span>{% endif %}</p>
+  <p>{% if mit_mannschaft and s.team %}<strong>{{ s.team }}</strong> · {% endif %}{{ s.title }}{% if s.result %} <strong class="spiel-ergebnis{% if s.ausgang %} spiel-{{ s.ausgang }}{% endif %}">{{ s.result }}</strong>{% endif %}</p>
+  {% if s.location %}<p class="klein">{{ s.location }}</p>{% endif %}
+</li>

@@ -1,0 +1,4 @@
+{% load seite i18n %}<section{% abschnitt "spiele-abschnitt" %}>
+  <h2>{{ abschnitt.title|default:_("Spiele am Wochenende") }}</h2>
+  <ul class="spiele">{% for s in abschnitt.spiele %}{% include "seite/spiel.html" with mit_mannschaft=True %}{% endfor %}</ul>
+</section>

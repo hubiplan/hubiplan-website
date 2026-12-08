@@ -1,0 +1,13 @@
+{% load seite i18n %}{% with m=abschnitt.team %}<section{% abschnitt "mannschaft" %}>
+  <h2>{{ abschnitt.title|default:m.name }}</h2>
+  {% if abschnitt.title %}<p class="termin-gross-titel">{{ m.name }}</p>{% endif %}
+  {% if m.league or m.age_group %}<p class="klein">{% if m.league %}{{ m.league }}{% endif %}{% if m.league and m.age_group %} · {% endif %}{{ m.age_group }}</p>{% endif %}
+  {% if m.trainings %}<h3>{% translate "Training" %}</h3>
+  <dl class="zeiten-liste">{% for z in m.trainings %}
+    <div><dt>{{ z.day }}</dt><dd>{{ z.time }}{% if z.location %} <span class="klein">{{ z.location }}</span>{% endif %}</dd></div>{% endfor %}
+  </dl>{% endif %}
+  {% if m.upcoming %}<h3>{% translate "Nächste Spiele" %}</h3>
+  <ul class="spiele">{% for s in m.upcoming %}{% include "seite/spiel.html" %}{% endfor %}</ul>{% endif %}
+  {% if m.last %}<h3>{% translate "Letzte Ergebnisse" %}</h3>
+  <ul class="spiele">{% for s in m.last %}{% include "seite/spiel.html" %}{% endfor %}</ul>{% endif %}
+</section>{% endwith %}
