@@ -239,10 +239,14 @@ AUSGANG = {"win": "sieg", "draw": "remis", "loss": "niederlage"}
 
 
 def _spiel(m) -> dict | None:
-    """Ein Spiel aus „Mannschaft“ oder „Spiele am Wochenende“; ohne lesbaren Anpfiff fällt es weg."""
+    """Ein Spiel aus „Mannschaft“ oder „Spiele am Wochenende“.
+
+    Ohne lesbaren Anpfiff fällt es weg.
+    """
     if not isinstance(m, dict):
         return None
-    start = parse_datetime(m.get("starts_at") or "") if isinstance(m.get("starts_at"), str) else None
+    anpfiff = m.get("starts_at")
+    start = parse_datetime(anpfiff) if isinstance(anpfiff, str) and anpfiff else None
     if start is None:
         return None
     if timezone.is_naive(start):
