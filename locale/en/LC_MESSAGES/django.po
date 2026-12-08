@@ -1227,3 +1227,39 @@ msgstr "Contents of the page"
 
 msgid "Ergänzungen"
 msgstr "Additional information"
+
+msgid "Montag"
+msgstr "Monday"
+
+msgid "Dienstag"
+msgstr "Tuesday"
+
+msgid "Mittwoch"
+msgstr "Wednesday"
+
+msgid "Donnerstag"
+msgstr "Thursday"
+
+msgid "Freitag"
+msgstr "Friday"
+
+msgid "Samstag"
+msgstr "Saturday"
+
+msgid "Sonntag"
+msgstr "Sunday"
+
+msgid "Training"
+msgstr "Training"
+
+msgid "Nächste Spiele"
+msgstr "Next matches"
+
+msgid "Letzte Ergebnisse"
+msgstr "Latest results"
+
+msgid "abgesagt"
+msgstr "cancelled"
+
+msgid "Spiele am Wochenende"
+msgstr "Matches this weekend"

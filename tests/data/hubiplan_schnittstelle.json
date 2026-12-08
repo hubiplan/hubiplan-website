@@ -503,6 +503,7 @@
      "file_type": "fehlt|text",
      "focus": "fehlt|text",
      "form_url": "fehlt|text",
+     "from": "fehlt|text",
      "goal": "fehlt|null|zahl",
      "head": {
       "?": "fehlt",
@@ -653,6 +654,24 @@
       "url": "text",
       "width": "zahl"
      },
+     "matches": {
+      "?": "fehlt",
+      "?liste": [
+       {
+        "cancelled": "bool",
+        "kind_label": "text",
+        "location": "text",
+        "opponent": "text",
+        "outcome": "text",
+        "result": "text",
+        "starts_at": "text",
+        "team": "text",
+        "title": "text",
+        "venue": "text",
+        "venue_label": "text"
+       }
+      ]
+     },
      "name": "fehlt|text",
      "page_layout": "fehlt|text",
      "page_style": {
@@ -786,6 +805,52 @@
       "key": "text",
       "label": "text"
      },
+     "team": {
+      "?": "fehlt",
+      "age_group": "text",
+      "last": [
+       {
+        "cancelled": "bool",
+        "kind_label": "text",
+        "location": "text",
+        "opponent": "text",
+        "outcome": "text",
+        "result": "text",
+        "starts_at": "text",
+        "team": "text",
+        "title": "text",
+        "venue": "text",
+        "venue_label": "text"
+       }
+      ],
+      "league": "text",
+      "name": "text",
+      "sport": "text",
+      "trainings": [
+       {
+        "ends_at": "text",
+        "location": "text",
+        "name": "text",
+        "starts_at": "text",
+        "weekday": "zahl"
+       }
+      ],
+      "upcoming": [
+       {
+        "cancelled": "bool",
+        "kind_label": "text",
+        "location": "text",
+        "opponent": "text",
+        "outcome": "text",
+        "result": "text",
+        "starts_at": "text",
+        "team": "text",
+        "title": "text",
+        "venue": "text",
+        "venue_label": "text"
+       }
+      ]
+     },
      "text": "fehlt|text",
      "tiles": {
       "?": "fehlt",
@@ -818,6 +883,7 @@
       ]
      },
      "title": "fehlt|text",
+     "to": "fehlt|text",
      "tone": "fehlt|text",
      "unit": {
       "?": "fehlt",
@@ -1690,6 +1756,7 @@
       "file_type": "fehlt|text",
       "focus": "fehlt|text",
       "form_url": "fehlt|text",
+      "from": "fehlt|text",
       "goal": "fehlt|null|zahl",
       "head": {
        "?": "fehlt",
@@ -1840,6 +1907,24 @@
        "url": "text",
        "width": "zahl"
       },
+      "matches": {
+       "?": "fehlt",
+       "?liste": [
+        {
+         "cancelled": "bool",
+         "kind_label": "text",
+         "location": "text",
+         "opponent": "text",
+         "outcome": "text",
+         "result": "text",
+         "starts_at": "text",
+         "team": "text",
+         "title": "text",
+         "venue": "text",
+         "venue_label": "text"
+        }
+       ]
+      },
       "name": "fehlt|text",
       "page_layout": "fehlt|text",
       "page_style": {
@@ -1973,6 +2058,52 @@
        "key": "text",
        "label": "text"
       },
+      "team": {
+       "?": "fehlt",
+       "age_group": "text",
+       "last": [
+        {
+         "cancelled": "bool",
+         "kind_label": "text",
+         "location": "text",
+         "opponent": "text",
+         "outcome": "text",
+         "result": "text",
+         "starts_at": "text",
+         "team": "text",
+         "title": "text",
+         "venue": "text",
+         "venue_label": "text"
+        }
+       ],
+       "league": "text",
+       "name": "text",
+       "sport": "text",
+       "trainings": [
+        {
+         "ends_at": "text",
+         "location": "text",
+         "name": "text",
+         "starts_at": "text",
+         "weekday": "zahl"
+        }
+       ],
+       "upcoming": [
+        {
+         "cancelled": "bool",
+         "kind_label": "text",
+         "location": "text",
+         "opponent": "text",
+         "outcome": "text",
+         "result": "text",
+         "starts_at": "text",
+         "team": "text",
+         "title": "text",
+         "venue": "text",
+         "venue_label": "text"
+        }
+       ]
+      },
       "text": "fehlt|text",
       "tiles": {
        "?": "fehlt",
@@ -2005,6 +2136,7 @@
        ]
       },
       "title": "fehlt|text",
+      "to": "fehlt|text",
       "tone": "fehlt|text",
       "unit": {
        "?": "fehlt",
@@ -2323,6 +2455,7 @@
      "file_type": "fehlt|text",
      "focus": "fehlt|text",
      "form_url": "fehlt|text",
+     "from": "fehlt|text",
      "goal": "fehlt|null|zahl",
      "head": {
       "?": "fehlt",
@@ -2473,6 +2606,24 @@
       "url": "text",
       "width": "zahl"
      },
+     "matches": {
+      "?": "fehlt",
+      "?liste": [
+       {
+        "cancelled": "bool",
+        "kind_label": "text",
+        "location": "text",
+        "opponent": "text",
+        "outcome": "text",
+        "result": "text",
+        "starts_at": "text",
+        "team": "text",
+        "title": "text",
+        "venue": "text",
+        "venue_label": "text"
+       }
+      ]
+     },
      "name": "fehlt|text",
      "page_layout": "fehlt|text",
      "page_style": {
@@ -2606,6 +2757,52 @@
       "key": "text",
       "label": "text"
      },
+     "team": {
+      "?": "fehlt",
+      "age_group": "text",
+      "last": [
+       {
+        "cancelled": "bool",
+        "kind_label": "text",
+        "location": "text",
+        "opponent": "text",
+        "outcome": "text",
+        "result": "text",
+        "starts_at": "text",
+        "team": "text",
+        "title": "text",
+        "venue": "text",
+        "venue_label": "text"
+       }
+      ],
+      "league": "text",
+      "name": "text",
+      "sport": "text",
+      "trainings": [
+       {
+        "ends_at": "text",
+        "location": "text",
+        "name": "text",
+        "starts_at": "text",
+        "weekday": "zahl"
+       }
+      ],
+      "upcoming": [
+       {
+        "cancelled": "bool",
+        "kind_label": "text",
+        "location": "text",
+        "opponent": "text",
+        "outcome": "text",
+        "result": "text",
+        "starts_at": "text",
+        "team": "text",
+        "title": "text",
+        "venue": "text",
+        "venue_label": "text"
+       }
+      ]
+     },
      "text": "fehlt|text",
      "tiles": {
       "?": "fehlt",
@@ -2638,6 +2835,7 @@
       ]
      },
      "title": "fehlt|text",
+     "to": "fehlt|text",
      "tone": "fehlt|text",
      "unit": {
       "?": "fehlt",
@@ -3395,6 +3593,7 @@
      "file_type": "fehlt|text",
      "focus": "fehlt|text",
      "form_url": "fehlt|text",
+     "from": "fehlt|text",
      "goal": "fehlt|null|zahl",
      "head": {
       "?": "fehlt",
@@ -3545,6 +3744,24 @@
       "url": "text",
       "width": "zahl"
      },
+     "matches": {
+      "?": "fehlt",
+      "?liste": [
+       {
+        "cancelled": "bool",
+        "kind_label": "text",
+        "location": "text",
+        "opponent": "text",
+        "outcome": "text",
+        "result": "text",
+        "starts_at": "text",
+        "team": "text",
+        "title": "text",
+        "venue": "text",
+        "venue_label": "text"
+       }
+      ]
+     },
      "name": "fehlt|text",
      "page_layout": "fehlt|text",
      "page_style": {
@@ -3678,6 +3895,52 @@
       "key": "text",
       "label": "text"
      },
+     "team": {
+      "?": "fehlt",
+      "age_group": "text",
+      "last": [
+       {
+        "cancelled": "bool",
+        "kind_label": "text",
+        "location": "text",
+        "opponent": "text",
+        "outcome": "text",
+        "result": "text",
+        "starts_at": "text",
+        "team": "text",
+        "title": "text",
+        "venue": "text",
+        "venue_label": "text"
+       }
+      ],
+      "league": "text",
+      "name": "text",
+      "sport": "text",
+      "trainings": [
+       {
+        "ends_at": "text",
+        "location": "text",
+        "name": "text",
+        "starts_at": "text",
+        "weekday": "zahl"
+       }
+      ],
+      "upcoming": [
+       {
+        "cancelled": "bool",
+        "kind_label": "text",
+        "location": "text",
+        "opponent": "text",
+        "outcome": "text",
+        "result": "text",
+        "starts_at": "text",
+        "team": "text",
+        "title": "text",
+        "venue": "text",
+        "venue_label": "text"
+       }
+      ]
+     },
      "text": "fehlt|text",
      "tiles": {
       "?": "fehlt",
@@ -3710,6 +3973,7 @@
       ]
      },
      "title": "fehlt|text",
+     "to": "fehlt|text",
      "tone": "fehlt|text",
      "unit": {
       "?": "fehlt",

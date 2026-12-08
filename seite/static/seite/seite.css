@@ -901,6 +901,12 @@ html[data-zeigen] [data-abschnitt] { cursor: pointer; }
 .programm-liste > div { grid-template-columns: 5rem 1fr; }
 .zeiten-liste dt, .programm-liste dt { font-weight: 600; }
 .zeiten-liste dd, .programm-liste dd { margin: 0; }
+.spiele { list-style: none; padding: 0; margin: 0 0 .8rem; }
+.spiele > li { padding: .45rem 0; border-bottom: 1px solid var(--linie); }
+.spiele > li p { margin: 0; }
+.spiel-abgesagt p { text-decoration: line-through; }
+.spiel-abgesagt .zustand { text-decoration: none; }
+.spiel-ergebnis { font-variant-numeric: tabular-nums; margin-left: .4rem; }
 .programm-liste dt { font-variant-numeric: tabular-nums; }
 .spalten-paar { display: grid; gap: 1rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
 .spalten-paar h3 { margin-top: 0; }
