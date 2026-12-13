@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from django.conf import settings
 from django.http import (
@@ -316,6 +316,21 @@ def join(request, site: Site):
 MAX_CONTACT_BYTES = 64 * 1024
 
 
+def _same_origin_json(request) -> bool:
+    """Nur JSON von dieser Seite selbst: Ein Formular oder ``text/plain`` von einer anderen
+    Seite (auch einer Nachbar-Subdomain, das Vorschau-Cookie ist nur „Lax“) sendet nichts im
+    Namen einer offenen Vorschau (Sicherheitsprüfung 13.12.2026, M-11)."""
+    if request.content_type != "application/json":
+        return False
+    fetch_site = request.headers.get("Sec-Fetch-Site")
+    if fetch_site is not None:
+        return fetch_site == "same-origin"
+    origin = request.headers.get("Origin")
+    if origin is None:
+        return True  # ältere Browser ohne beide Kopfzeilen; JSON erzwingt ohnehin CORS
+    return urlsplit(origin).netloc == request.get_host()
+
+
 @require_POST
 @site_view()
 def contact_send(request, site: Site):
@@ -323,6 +338,8 @@ def contact_send(request, site: Site):
     aus dem Cookie (WEB-L01). Ohne Vorschau sendet der Browser direkt an HUBIplan."""
     if not site.block("contact") or not site.is_preview:
         raise api.NotFound()
+    if not _same_origin_json(request):
+        return JsonResponse({}, status=403)
     if len(request.body) > MAX_CONTACT_BYTES:
         return JsonResponse({}, status=400)
     try:
