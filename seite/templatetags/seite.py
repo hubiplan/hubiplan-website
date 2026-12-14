@@ -4,7 +4,7 @@ Die Filter und Bausteine selbst stehen nach Thema in ``seite/hilfen/``; der Impo
 trägt sie ein.
 """
 
-from ..hilfen import anzeige, bilder, menue, symbole
+from ..hilfen import anzeige, bilder, css, menue, symbole
 from ..hilfen.register import register
 
-__all__ = ["anzeige", "bilder", "menue", "register", "symbole"]
+__all__ = ["anzeige", "bilder", "css", "menue", "register", "symbole"]

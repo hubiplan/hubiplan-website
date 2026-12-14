@@ -240,7 +240,8 @@ def test_fassungen_je_feld_getrennt_abgelegt():
 def test_schriften_vorladen(client, hubiplan):
     hubiplan.info["style"] = {"font": "festive"}
     html = client.get("/").content.decode()
-    assert html.count('rel="preload"') == 3
+    # Höchstens zwei Schriften (Leistung 14.12.2026)
+    assert html.count('rel="preload"') == 2 and "open-sans-700" not in html
     assert 'as="font" type="font/woff2" crossorigin' in html
     hubiplan.info["style"] = {"font": "system"}
     from django.core.cache import cache
@@ -254,12 +255,12 @@ def test_source_sans_und_crimson_vorladen(client, hubiplan):
 
     hubiplan.info["style"] = {"font": "elegant"}
     html = client.get("/").content.decode()
-    assert html.count('rel="preload"') == 4
+    assert html.count('rel="preload"') == 2
     assert "schriften/source-sans-3-400.woff2" in html and "schriften/crimson-pro-700.woff2" in html
     hubiplan.info["style"] = {"font": "clear"}
     cache.clear()
     html = client.get("/").content.decode()
-    assert html.count('rel="preload"') == 3 and "crimson-pro" not in html
+    assert html.count('rel="preload"') == 2 and "crimson-pro" not in html
     hubiplan.info["style"] = {"font": "readable"}
     cache.clear()
     html = client.get("/").content.decode()
