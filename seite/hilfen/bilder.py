@@ -71,6 +71,54 @@ def mit_nachweis(caption, image) -> str:
     return f"{caption} · {nachweis}" if caption else nachweis
 
 
+@register.simple_tag
+def fusslogo(site, url):
+    """``src`` und ``srcset`` für das Wappen im Fuß: höchstens 76 px hoch und 12 rem breit,
+    1x und 2x (vorher immer die doppelte Fassung, Leistung 14.12.). Leer ohne Logo."""
+    einfach = logo_url(site, url, 200, 76)
+    if not einfach:
+        return ""
+    if "/medien/m/" not in einfach:
+        return format_html(' src="{}"', einfach)
+    doppelt = logo_url(site, url, 384, 152)
+    return format_html(' src="{}" srcset="{} 1x, {} 2x"', einfach, einfach, doppelt)
+
+
+INHALTSBREITE = "(max-width: 64rem) 100vw, 64rem"
+
+
+@register.simple_tag(takes_context=True)
+def buehnenbreite(context) -> str:
+    """``sizes`` für Titelbild und Karussell: randlos (Bühne, „Titelfoto randlos“, Abschnitt in
+    voller Breite) die ganze Fensterbreite, sonst höchstens die Inhaltsbreite. Vorher immer
+    ``100vw``: Auf breiten Bildschirmen lud das Karussell die größte Fassung (Leistung 14.12.)."""
+    site = context.get("site")
+    style = getattr(site, "style", None) or {}
+    abschnitt = context.get("abschnitt") or {}
+    klassen = abschnitt.get("klassen") or [] if isinstance(abschnitt, dict) else []
+    if (
+        context.get("buehne")
+        or "abschnitt-voll" in klassen
+        or (isinstance(style, dict) and style.get("hero_width") in ("full", "stage"))
+    ):
+        return "100vw"
+    return INHALTSBREITE
+
+
+@register.filter
+def kopfbildbreite(image, hoehe_rem=10) -> str:
+    """``sizes`` für das Kopfbild: Es wird höchstens 10rem hoch gezeigt (``.marke-bild img``),
+    die Breite folgt dem Seitenverhältnis. Mit ``100vw`` lud der Kopf auf jeder Seite die
+    größte Fassung, obwohl er nur gut 500 px breit erscheint (Leistung 14.12.)."""
+    if not isinstance(image, dict):
+        return "100vw"
+    width, height = image.get("width"), image.get("height")
+    if not isinstance(width, int) or not isinstance(height, int) or width <= 0 or height <= 0:
+        return "100vw"
+    px = -(-int(hoehe_rem) * 16 * width // height)  # aufgerundet
+    return f"(max-width: {px}px) 100vw, {px}px"
+
+
 @register.filter
 def bildbreite(side, size) -> str:
     """``sizes`` für das Bild in „Text mit Bild“: neben dem Text höchstens halbe Breite,

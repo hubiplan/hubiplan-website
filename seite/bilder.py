@@ -38,7 +38,7 @@ LOGO_WIDTHS = (64, 112, 120, 200, 256, 384, 512)
 # Erlaubte Höhen (hubiplan #557): Im Kopf und im Fuß begrenzt die Höhe die Anzeige. Mit
 # ``h`` passt das Logo in ein Feld aus Breite und Höhe; breite Schriftzüge bekommen so genug
 # Pixel, quadratische Wappen bleiben klein.
-LOGO_HEIGHTS = (104, 152, 208)
+LOGO_HEIGHTS = (76, 104, 152, 208)
 # Vorschaubildchen weiterer Beitragsbilder (``?size=thumb``): passt in 256 × 256 px, genug
 # für 3,5 rem auf Bildschirmen mit doppelter Pixeldichte, auch bei Querformat
 THUMB_BOX = 256
