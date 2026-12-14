@@ -119,7 +119,7 @@ def test_ausrichtung_abstand_und_kante(client, hubiplan):
 def test_abschnitte_nur_in_der_vorschau_anklickbar(client, hubiplan):
     hubiplan.info["home_layout"] = layout(text("c:a", "Klickbar"))
     assert "data-abschnitt" not in seite(client)
-    assert client.get("/vorschau/?schluessel=gut").status_code == 302
+    assert client.get("/vorschau/?schluessel=gut").status_code == 303
     cache.clear()
     html = client.get("/").content.decode()
     assert 'data-abschnitt="c:a"' in abschnitt(html, "Klickbar")

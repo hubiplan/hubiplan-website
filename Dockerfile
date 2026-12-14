@@ -7,19 +7,30 @@ WORKDIR /app
 
 COPY requirements.txt requirements-dev.txt ./
 ARG DEV=0
-RUN pip install --require-hashes -r requirements.txt && if [ "$DEV" = "1" ]; then pip install -r requirements-dev.txt; fi
+# --no-deps: pip installiert nur, was requirements.txt mit Prüfsumme nennt, und holt nichts
+# selbst nach; pip check bricht den Bau ab, wenn dort eine Abhängigkeit fehlt
+# (Sicherheitsprüfung 13.12.2026, Niedrig 14)
+RUN pip install --no-deps --require-hashes -r requirements.txt && pip check \
+    && if [ "$DEV" = "1" ]; then pip install -r requirements-dev.txt; fi
 
 COPY . .
 # Übersetzungen (hubiplan/konzepte/englisch.md, W1): .po → .mo beim Bauen. GNU gettext bleibt
-# nur im Testabbild, im Betrieb wird es wieder entfernt.
-RUN apt-get update -q && apt-get install -y -q --no-install-recommends gettext > /dev/null \
+# nur im Testabbild, im Betrieb wird es wieder entfernt. Vorher die Sicherheitsupdates von
+# Debian, die nach dem festen Basisimage erschienen sind (Sicherheitsprüfung 13.12.2026).
+RUN export DEBIAN_FRONTEND=noninteractive && apt-get update -q && apt-get upgrade -y -q > /dev/null \
+    && apt-get install -y -q --no-install-recommends gettext > /dev/null \
     && DJANGO_SECRET_KEY=nur-zum-bauen python manage.py compilemessages -v0 \
     && if [ "$DEV" != "1" ]; then \
            apt-get purge -y -q gettext > /dev/null && apt-get autoremove -y -q > /dev/null; fi \
     && rm -rf /var/lib/apt/lists/*
+# Im Betrieb ohne pip und setuptools (auch ohne die Räder für ensurepip): Der Dienst
+# installiert nichts, und im Abbild bleibt kein Werkzeug dafür (Sicherheitsprüfung 13.12.2026)
 RUN DJANGO_SECRET_KEY=nur-zum-bauen python manage.py collectstatic --noinput -v0 \
     && useradd --system --uid 10001 --no-create-home seite \
-    && mkdir /zwischenspeicher && chown seite /zwischenspeicher
+    && mkdir /zwischenspeicher && chown seite /zwischenspeicher \
+    && if [ "$DEV" != "1" ]; then \
+           python -m pip uninstall -y -q pip setuptools wheel \
+           && rm -rf /usr/local/lib/python3*/ensurepip/_bundled /usr/local/bin/pip*; fi
 USER seite
 
 EXPOSE 8000

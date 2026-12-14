@@ -639,7 +639,7 @@ def test_gesund(client, hubiplan):
 
 def test_vorschau_ohne_schraegstrich(client, hubiplan):
     r = client.get("/vorschau?schluessel=gut")
-    assert r.status_code == 302
+    assert r.status_code == 303
     assert r.cookies["vorschau"].value == hubiplan.preview_session
 
 
@@ -1135,6 +1135,7 @@ def test_bilderkarussell_kleine_fassung(client, hubiplan):
 
 def test_bilder_browser_zwischenspeicher(client, hubiplan):
     """Adressen, die sich bei jeder Änderung ändern, darf der Browser lange behalten."""
+    fake.ausgegeben("logos/abteilungen/8-20261031200030.png")
     r = client.get("/medien/m/logos/abteilungen/8-20261031200030.png")
     assert r["Cache-Control"] == "public, max-age=31536000, immutable"
     assert client.get("/medien/m/logos/wappen.png")["Cache-Control"] == "public, max-age=600"

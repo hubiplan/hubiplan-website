@@ -20,7 +20,7 @@ def _html(client) -> str:
 
 def test_nur_in_der_vorschau(client, hubiplan):
     assert "rahmen-links.js" not in _html(client)
-    assert client.get("/vorschau/?schluessel=gut").status_code == 302
+    assert client.get("/vorschau/?schluessel=gut").status_code == 303
     html = _html(client)
     tag = re.search(r'<script src="[^"]*rahmen-links\.js"[^>]*>', html)
     assert tag, "rahmen-links.js fehlt in der Vorschau"

@@ -87,6 +87,8 @@ class Site:
     maintenance: bool = False
     design_preview: str | None = None
     cache: dict = field(default_factory=dict)
+    # Schon vermerkte Adressen unter /medien/m/ (je Anfrage nur einmal in den Zwischenspeicher)
+    issued_media: set = field(default_factory=set)
 
     def __post_init__(self):
         # hubiplan #480: mehrere Kopfbilder – bei jedem Aufruf eines wählen. Die Wahl steht in
@@ -627,8 +629,26 @@ class Site:
                 "?" + rest.split("?", 1)[1] if "?" in rest else ""
             )
         if rest.startswith("/media/"):
-            return reverse("medien", args=["m", rest[len("/media/") :]])
+            path = rest[len("/media/") :]
+            self._issue_media(path)
+            return reverse("medien", args=["m", path])
         return None
+
+    def _issue_media(self, path: str) -> None:
+        """Vermerken, dass diese Webseite das Bild ``/media/<path>`` zeigt: /medien/m/ liefert
+        nur solche Bilder (Sicherheitsprüfung 13.12.2026, Niedrig 14). Bilder, die nur die
+        Vorschau zeigt, gelten auch nur in der Vorschau."""
+        from django.core.cache import caches
+
+        if path in self.issued_media:
+            return
+        self.issued_media.add(path)
+        caches["medien"].add(media_key(self.key, path, preview=bool(self.preview)), True)
+
+
+def media_key(key: str, path: str, *, preview: bool) -> str:
+    """Eintrag im Zwischenspeicher „medien“: Webseite, Bild und ob nur für die Vorschau."""
+    return api._key("medien", key, "vorschau" if preview else "", path)
 
 
 def units_slug(info: dict) -> str:

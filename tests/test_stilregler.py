@@ -434,7 +434,7 @@ def test_datum_neben_dem_datumsfeld():
 
 def test_vorschau_springt_auf_unterseite(client):
     r = client.get("/vorschau/design/?ziel=unterseite")
-    assert r.status_code == 302 and r["Location"].endswith("/impressum/")
+    assert r.status_code == 303 and r["Location"].endswith("/impressum/")
     r = client.get("/vorschau/design/?ziel=http://boese.example/")
     assert r["Location"].endswith("/") and "boese" not in r["Location"]
 
@@ -715,7 +715,7 @@ def test_zeigen_nur_in_der_vorschau(client, hubiplan):
     """Feinabstimmung (Ralf 16.11.2026): Klick in die Vorschau öffnet die Regler in HUBIplan."""
     assert "zeigen.js" not in seite(client)
     r = client.get("/vorschau/?schluessel=gut")
-    assert r.status_code == 302
+    assert r.status_code == 303
     html = text(client.get("/"))
     assert "zeigen.js" in html and "data-vorschau" in html_tag(html)
     js = (STATIC / "zeigen.js").read_text()

@@ -31,8 +31,9 @@
 | `/kontakt/` | Kontaktformular (der Browser schickt direkt an HUBIplan) |
 | `/mitglied-werden/` | Einleitung, Mitgliedsarten mit Beitrag und Link zum Online-Mitgliedsantrag in HUBIplan (auf Wunsch je Untereinheit); das Formular selbst liegt in HUBIplan |
 | `/impressum/`, `/datenschutz/`, `/barrierefreiheit/` | auch im Wartungsmodus erreichbar |
-| `/vorschau/?schluessel=…` | Vorschau-Link aus HUBIplan einlösen (Cookie, max. 8 Stunden) |
-| `/medien/…` | Bilder und Logos aus HUBIplan über diese Seite |
+| `/vorschau/` (POST, Feld `schluessel`) | Vorschau aus HUBIplan einlösen (Cookie, max. 8 Stunden); nur ein Formular von HUBIplan oder einer Vereinsadresse der Einheit. Die alte Adresse `/vorschau/?schluessel=…` gilt im Übergang weiter und leitet sofort auf eine Adresse ohne Schlüssel weiter |
+| `/vorschau/design/`, `/vorschau/ende/` (POST) | anderes Design der Vorschau zeigen bzw. Vorschau beenden; GET auf `/vorschau/design/` leitet nur weiter |
+| `/medien/…` | Bilder und Logos aus HUBIplan über diese Seite; aus `/media/` nur, was diese Webseite selbst zeigt (in der Wartung nur das der Wartungsseite) |
 | `/gesund` | Healthcheck des Containers |
 
 Welche Bereiche erscheinen, legt HUBIplan fest (Bausteine der Webseite). Im Wartungsmodus
@@ -49,7 +50,9 @@ nicht über 300 setzen (`tests/test_entfernen_frist.py`).
 Ist HUBIplan nicht erreichbar (z. B. während es ausgerollt wird), zeigt die Seite den letzten
 guten Stand weiter, höchstens `STALE_IF_ERROR_SECONDS` alt (Standard 86400 = 24 h), statt
 „Gerade nicht erreichbar“. Bilder bis `STALE_IMAGE_MAX_BYTES` (Standard 2 MB, höchstens
-`STALE_IMAGE_ENTRIES` = 300 Stück) bleiben dafür ebenfalls als Kopie liegen. Wartung, Widerruf
+`STALE_IMAGE_ENTRIES` = 300 Stück) bleiben dafür ebenfalls als Kopie liegen. Welche Logos
+und Homepage-Bilder aus `/media/` eine Webseite zeigt, merkt sie sich ebenso lange
+(`MEDIA_ENTRIES`, Standard 5000 Einträge). Wartung, Widerruf
 und gelöschte Inhalte wirken sofort, sobald HUBIplan wieder antwortet. Der Zwischenspeicher
 liegt im Volume `zwischenspeicher` (`CACHE_DIR=/zwischenspeicher`), übersteht so Neustarts
 und Ausrollen der Webseite und wird von beiden gunicorn-Prozessen geteilt. Leeren:

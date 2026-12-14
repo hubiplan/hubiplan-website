@@ -28,12 +28,14 @@ def hubiplan(monkeypatch, request):
     cache.clear()
     caches["bilder"].clear()
     caches["varianten"].clear()
+    caches["medien"].clear()
     caches["zaehler"].clear()
     caches["kurz"].clear()
     yield fake
     cache.clear()
     caches["bilder"].clear()
     caches["varianten"].clear()
+    caches["medien"].clear()
     caches["zaehler"].clear()
     caches["kurz"].clear()
     assert absichtlich or not neu, (
