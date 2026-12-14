@@ -134,6 +134,14 @@ if CACHE_DIR:
             "TIMEOUT": STALE_IF_ERROR_SECONDS,
             "OPTIONS": {"MAX_ENTRIES": int(os.environ.get("STALE_IMAGE_ENTRIES", "300"))},
         },
+        # Logos und Homepage-Bilder (/medien/m/…), deren Adresse eine Seite dieser Webseite
+        # ausgegeben hat (Sicherheitsprüfung 13.12.2026, Niedrig 14; seite/site.py)
+        "medien": {
+            "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+            "LOCATION": os.path.join(CACHE_DIR, "medien"),
+            "TIMEOUT": STALE_IF_ERROR_SECONDS,
+            "OPTIONS": {"MAX_ENTRIES": int(os.environ.get("MEDIA_ENTRIES", "5000"))},
+        },
         # Gerechnete Bildfassungen (mittel, kleine Logos, WebP; seite/bilder.py) unter der
         # Prüfsumme des Ausgangsbildes: ändern sich nie, werden nur verdrängt
         "varianten": {
@@ -163,6 +171,12 @@ else:
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
             "TIMEOUT": STALE_IF_ERROR_SECONDS,
             "OPTIONS": {"MAX_ENTRIES": 50},
+        },
+        "medien": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "medien",
+            "TIMEOUT": STALE_IF_ERROR_SECONDS,
+            "OPTIONS": {"MAX_ENTRIES": 2000},
         },
         "varianten": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",

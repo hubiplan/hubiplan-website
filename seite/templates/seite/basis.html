@@ -21,8 +21,8 @@
 {% if site.is_preview %}
 <div class="vorschau-hinweis" role="status">
   {% translate "Vorschau: Diese Ansicht sehen nur Sie." %} {% if site.info.state != "public" %}{% translate "Die Webseite ist noch nicht öffentlich." %}{% endif %}
-  <a href="{% url 'vorschau_ende' %}">{% translate "Vorschau beenden" %}</a>
-  {% if site.design_is_preview %}<br>{% blocktranslate with design=site.design_label %}Design „{{ design }}“ – noch nicht übernommen (übernehmen in HUBIplan unter Webseite › Gestaltung).{% endblocktranslate %} <a href="{% url 'vorschau_design' %}">{% translate "Gewähltes Design zeigen" %}</a>{% endif %}
+  {# Nur als Formular (POST): Ein Link von fremden Seiten beendet nichts (Sicherheitsprüfung 13.12.2026) #}<form method="post" action="{% url 'vorschau_ende' %}"><button type="submit">{% translate "Vorschau beenden" %}</button></form>
+  {% if site.design_is_preview %}<br>{% blocktranslate with design=site.design_label %}Design „{{ design }}“ – noch nicht übernommen (übernehmen in HUBIplan unter Webseite › Gestaltung).{% endblocktranslate %} <form method="post" action="{% url 'vorschau_design' %}"><button type="submit">{% translate "Gewähltes Design zeigen" %}</button></form>{% endif %}
 </div>
 {% elif request.GET.vorschau == "beendet" %}
 <div class="vorschau-hinweis" role="status">{% translate "Vorschau beendet. Sie sehen die Webseite jetzt wie alle Besucher." %}</div>

@@ -16,6 +16,17 @@ PNG = (
 )
 
 
+def ausgegeben(*paths: str) -> None:
+    """Als hätte eine Seite der Webseite diese Bilder aus /media/ gezeigt (Site.local):
+    /medien/m/ liefert nur solche (Sicherheitsprüfung 13.12.2026, Niedrig 14)."""
+    from django.core.cache import caches
+
+    from seite.site import media_key
+
+    for path in paths:
+        caches["medien"].set(media_key(KEY, path, preview=False), True)
+
+
 def site_info(**over) -> dict:
     data = {
         "version": 1,

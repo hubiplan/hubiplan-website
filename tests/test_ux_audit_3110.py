@@ -123,7 +123,7 @@ def test_telefon_als_link(client, hubiplan, monkeypatch):
 def test_vorschau_beenden(client, hubiplan, settings):
     hubiplan.maintenance = True
     client.get("/vorschau/?schluessel=gut")
-    r = client.get("/vorschau/ende/")
+    r = client.post("/vorschau/ende/")
     assert r["Location"] == "/?vorschau=beendet"
     assert r.cookies["vorschau"].value == ""
     assert r["Cache-Control"] == "private, no-store"

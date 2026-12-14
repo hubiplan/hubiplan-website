@@ -95,13 +95,13 @@ def test_design_nur_in_der_vorschau_ansehen(client, hubiplan):
     assert 'class="design-classic"' in text(client.get("/"))
     del client.cookies["vorschau-design"]
     r = client.get("/vorschau/?schluessel=gut&design=stage")
-    assert r.status_code == 302
+    assert r.status_code == 303
     assert r.cookies["vorschau-design"].value == "stage"
     html = text(client.get("/"))
     assert 'class="design-stage"' in html
     assert "noch nicht übernommen" in html
     # Zurück zum gewählten Design
-    r = client.get("/vorschau/design/")
+    r = client.post("/vorschau/design/")
     assert r.cookies["vorschau-design"].value == ""
     html = text(client.get("/"))
     assert 'class="design-classic"' in html and "noch nicht übernommen" not in html
@@ -117,5 +117,5 @@ def test_unbekanntes_design_in_der_vorschau(client, hubiplan):
 def test_vorschau_beenden_vergisst_design(client, hubiplan):
     waehle(hubiplan, "classic")
     client.get("/vorschau/?schluessel=gut&design=festive")
-    r = client.get("/vorschau/ende/")
+    r = client.post("/vorschau/ende/")
     assert r.cookies["vorschau-design"].value == ""

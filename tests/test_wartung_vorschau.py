@@ -46,7 +46,7 @@ def test_allgemeine_wartung(client, hubiplan, settings):
 def test_vorschau(client, hubiplan, settings):
     hubiplan.maintenance = True
     r = client.get("/vorschau/?schluessel=gut")
-    assert r.status_code == 302
+    assert r.status_code == 303
     assert r["Location"] == "/"
     cookie = r.cookies["vorschau"]
     assert cookie.value == hubiplan.preview_session
@@ -72,7 +72,7 @@ def test_vorschau(client, hubiplan, settings):
     client.get("/vorstand/")
     assert len(hubiplan.calls) > n
     # Beenden
-    r = client.get("/vorschau/ende/")
+    r = client.post("/vorschau/ende/")
     assert r.cookies["vorschau"].value == ""
     client.cookies.pop("vorschau")
     assert client.get("/vorstand/").status_code == 503
@@ -80,8 +80,11 @@ def test_vorschau(client, hubiplan, settings):
 
 def test_vorschau_ungueltig(client, hubiplan):
     r = client.get("/vorschau/?schluessel=falsch")
-    assert r.status_code == 403
+    # Auch der Fehler kommt als Weiterleitung auf eine Adresse ohne Schlüssel
+    assert r.status_code == 303
+    assert r["Location"] == "/vorschau/?fehler=ungueltig"
     assert "vorschau" not in r.cookies
+    assert client.get(r["Location"]).status_code == 403
     assert client.get("/vorschau/").status_code == 400
 
 
@@ -102,14 +105,14 @@ def test_vorschau_waehlt_webseite_bei_fester_zuordnung(client, hubiplan, setting
     hubiplan.hosts["www.zweiter-verein.test"] = hubiplan.hosts["www.musterdorf.test"]
     hubiplan.maintenance = True
     r = client.get("/vorschau/?schluessel=gut&seite=www.zweiter-verein.test")
-    assert r.status_code == 302
+    assert r.status_code == 303
     assert r.cookies["vorschau-seite"].value == "www.zweiter-verein.test"
     assert r.cookies["vorschau-seite"]["httponly"]
     assert _resolved(hubiplan)[-1] == "www.zweiter-verein.test"
     assert client.get("/vorstand/").status_code == 200
     assert _resolved(hubiplan)[-1] == "www.zweiter-verein.test"
     # Beenden: wieder die fest eingestellte Webseite
-    r = client.get("/vorschau/ende/")
+    r = client.post("/vorschau/ende/")
     assert r.cookies["vorschau-seite"].value == ""
     client.cookies.pop("vorschau")
     client.cookies.pop("vorschau-seite")
@@ -121,7 +124,7 @@ def test_vorschau_seite_nur_bei_fester_zuordnung(client, hubiplan, settings):
     hubiplan.maintenance = True
     # Ohne feste Zuordnung entscheidet der Hostname, ?seite= zählt nicht
     r = client.get("/vorschau/?schluessel=gut&seite=www.musterdorf.test")
-    assert r.status_code == 302
+    assert r.status_code == 303
     assert r.cookies["vorschau-seite"].value == ""
     assert _resolved(hubiplan)[-1] == "testserver"
     # Gewählte Webseite gilt nur zusammen mit einer Vorschau
@@ -136,7 +139,7 @@ def test_vorschau_seite_ungueltig(client, hubiplan, settings):
     settings.SITE_HOST_OVERRIDE = "www.musterdorf.test"
     hubiplan.maintenance = True
     r = client.get("/vorschau/?schluessel=gut&seite=<b>evil")
-    assert r.status_code == 302
+    assert r.status_code == 303
     assert r.cookies["vorschau-seite"].value == ""
     assert _resolved(hubiplan)[-1] == "www.musterdorf.test"
 
@@ -238,6 +241,6 @@ def test_altes_vorschau_cookie_mit_merkmalen_geloescht(client, hubiplan, setting
 
     settings.BASE_PATH = "/verein"
     settings.PREVIEW_COOKIE_SECURE = True
-    response = vorschau.preview_end(client.get("/").wsgi_request)
+    response = vorschau.preview_end(client.post("/").wsgi_request)
     kopf = response["Set-Cookie"]
     assert "Path=/;" in kopf and "HttpOnly" in kopf and kopf.endswith("; Secure")

@@ -9,7 +9,7 @@ from PIL import Image
 
 from seite import api, bilder
 
-from .fake import KEY
+from .fake import KEY, ausgegeben
 
 SITE = f"{api.PREFIX}{KEY}/"
 GROSS = f"https://hubiplan.example{api.PREFIX}{KEY}/images/gross-v0/"
@@ -120,6 +120,7 @@ def test_logo_klein(client, hubiplan):
     hubiplan.medien["logos/abteilungen/9-20261031191237.png"] = api.Response(
         200, logo(), "image/png"
     )
+    ausgegeben("logos/abteilungen/9-20261031191237.png")
     path = "/medien/m/logos/abteilungen/9-20261031191237.png"
     gross = client.get(path)
     klein = client.get(path + "?w=120")
@@ -204,6 +205,11 @@ def test_breites_logo_scharf_im_kopf(client, hubiplan):
         200, logo(1024, 341), "image/png"
     )
     hubiplan.medien["logos/wappen-20261116120000.png"] = api.Response(200, logo(), "image/png")
+    ausgegeben(
+        "logos/schriftzug-20261116120000.png",
+        "logos/wappen-20261116120000.png",
+        "logos/klein-20261116120000.png",
+    )
     breit = "/medien/m/logos/schriftzug-20261116120000.png"
     quadrat = "/medien/m/logos/wappen-20261116120000.png"
     assert groesse(client.get(breit + "?w=512&h=208").content) == (512, 170)

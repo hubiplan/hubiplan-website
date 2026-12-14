@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote
 
 from django.conf import settings
 from django.http import (
@@ -19,6 +19,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from .. import api, markdown
+from ..herkunft import same_origin
 from ..hilfen import anzeige
 from ..hilfen.menue import ANKER
 from ..site import (
@@ -322,13 +323,7 @@ def _same_origin_json(request) -> bool:
     Namen einer offenen Vorschau (Sicherheitsprüfung 13.12.2026, M-11)."""
     if request.content_type != "application/json":
         return False
-    fetch_site = request.headers.get("Sec-Fetch-Site")
-    if fetch_site is not None:
-        return fetch_site == "same-origin"
-    origin = request.headers.get("Origin")
-    if origin is None:
-        return True  # ältere Browser ohne beide Kopfzeilen; JSON erzwingt ohnehin CORS
-    return urlsplit(origin).netloc == request.get_host()
+    return same_origin(request)  # JSON erzwingt bei fremden Seiten ohnehin CORS
 
 
 @require_POST

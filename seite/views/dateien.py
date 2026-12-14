@@ -22,6 +22,7 @@ from ..site import (
     global_maintenance,
     host_of,
     load,
+    media_key,
 )
 from .rahmen import site_view
 
@@ -38,8 +39,45 @@ ALLOWED_API_FILES = re.compile(
 
 # Aus /media/ nur Logos, Symbole und Vorschaubilder von Homepages (Sicherheitsprüfung
 # 29.11.2026, WEB-M01): Der Weg fragt HUBIplan ohne Verein und ohne Wartungsprüfung ab und
-# darf daher nichts anderes zeigen.
+# darf daher nichts anderes zeigen. Dazu nur Bilder dieser Webseite und in der Wartung nur die
+# der Wartungsseite (Sicherheitsprüfung 13.12.2026, Niedrig 14; _media_allowed).
 ALLOWED_MEDIA = re.compile(r"^(?:logos|homepages|marke)/[A-Za-z0-9_\-/]{1,260}\.(png|jpe?g|webp)$")
+
+
+def _media_allowed(key: str, path: str, preview: str | None) -> bool:
+    """Gehört ``/media/<path>`` zu dieser Webseite?
+
+    Ja, wenn eine ihrer Seiten die Adresse ausgegeben hat (Site.local vermerkt das) oder die
+    Grunddaten sie nennen (aus dem Zwischenspeicher; deckt Wappen und Logos ab, auch wenn der
+    Browser die Seite selbst noch im Speicher hatte). In der Wartung zählen ohne Vorschau nur
+    die Grunddaten der Wartungsseite: Wie bei allen anderen Seiten bleibt sonst alles verborgen.
+    """
+    from django.core.cache import caches
+
+    try:
+        info = api.get(key, "")
+    except api.Maintenance as exc:
+        if not preview:
+            return _referenced(exc.data, path)
+        info = exc.data
+    except api.Unavailable:
+        info = None  # HUBIplan gerade fort: nur, was die Seite schon ausgegeben hat
+    wanted = [media_key(key, path, preview=False)]
+    if preview:
+        wanted.append(media_key(key, path, preview=True))
+    if caches["medien"].get_many(wanted):
+        return True
+    return info is not None and _referenced(info, path)
+
+
+def _referenced(info, path: str) -> bool:
+    """Nennen die Daten ``…/media/<path>`` als ganze Adresse (wie sie Site.local umsetzt)?"""
+    try:
+        text = json.dumps(info)
+    except (TypeError, ValueError):
+        return False
+    pattern = r'"(?:https?://[^/"\s]+)?/media/' + re.escape(path) + r'(?=["?#])'
+    return re.search(pattern, text) is not None
 
 
 # Adressen, die sich bei jeder Änderung ändern: Logos mit Zeitstempel im Namen
@@ -128,9 +166,10 @@ def _streamed(request, res, ctype, pdf_ok, preview, key, kind, path):
 
 @require_GET
 def media(request, kind: str, path: str):
-    """Bild aus HUBIplan über diese Seite. Ohne die Grunddaten der Seite: Ob ein Bild
-    gezeigt werden darf (Wartung, Vorschau), prüft HUBIplan beim Bild selbst. Sonst
-    wartete jedes Bild erneut auf die Grunddaten."""
+    """Bild aus HUBIplan über diese Seite. Bei ``a`` ohne die Grunddaten der Seite: Ob ein
+    Bild gezeigt werden darf (Wartung, Vorschau), prüft HUBIplan beim Bild selbst. Sonst
+    wartete jedes Bild erneut auf die Grunddaten. Bei ``m`` (/media/, ohne Prüfung in HUBIplan)
+    entscheidet _media_allowed, meist ohne Aufruf von HUBIplan."""
     if global_maintenance():
         return HttpResponse(status=503)
     size, width, height = _media_size(request, kind)
@@ -150,6 +189,8 @@ def media(request, kind: str, path: str):
             )
         else:
             if ".." in path or not ALLOWED_MEDIA.match(path):
+                raise api.NotFound()
+            if not _media_allowed(key, path, preview):
                 raise api.NotFound()
             res = api.fetch_file(f"/media/{path}")
     except api.NotFound:

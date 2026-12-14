@@ -115,6 +115,12 @@ code { word-break: break-all; font-size: .85em; }
   padding: .5rem 1rem; font-size: .95rem;
 }
 .vorschau-hinweis a { color: inherit; font-weight: 600; margin-left: .5rem; }
+/* Beenden und Design zurück als Formular (POST), aussehend wie die Links daneben */
+.vorschau-hinweis form { display: inline; }
+.vorschau-hinweis button {
+  background: none; border: 0; padding: 0; margin-left: .5rem; color: inherit;
+  font: inherit; font-weight: 600; cursor: pointer;
+}
 /* Hinweisleiste aus HUBIplan (G6): oben auf allen Seiten, Link an der Schriftstärke erkennbar */
 /* Hinweisleiste (hubiplan, Ralf 16.11.2026): auffällig in eigener Farbe mit Symbol, Countdown
    und Knopf. Stile: accent (Akzentfarbe), alert (Signalfarbe), festive (Akzent mit Muster),
