@@ -430,22 +430,18 @@ class Site:
 
     @property
     def preload_fonts(self) -> list[str]:
-        """Schriften, die die Seite sicher braucht, gleich im Kopf anfordern: Sonst findet
-        der Browser sie erst, wenn das CSS geladen ist (Ladezeiten 14.11.)."""
-        font = self.style.get("font")
-        if font in ("festive", "modern"):
-            files = ["open-sans-400", "open-sans-600", "open-sans-700"]
-            if font == "modern":
-                files.append("roboto-700")
-        elif font in ("clear", "elegant"):
-            # Source Sans 3 (Ralf 14.11.2026); Crimson Pro nur für die fetten Überschriften
-            files = ["source-sans-3-400", "source-sans-3-600", "source-sans-3-700"]
-            if font == "elegant":
-                files.append("crimson-pro-700")
-        elif font == "readable":
-            files = ["atkinson-hyperlegible-400", "atkinson-hyperlegible-700"]
-        else:
-            return []
+        """Schriften, die die Seite sicher braucht, gleich im Kopf anfordern (Ladezeiten 14.11.).
+
+        Höchstens zwei (Leistung 14.12.2026): Grundschrift und Überschriften, bei „festive“
+        (Überschriften in Georgia) die halbfette für Menü und Links. Mehr nähme dem CSS und
+        dem Kopfbild Bandbreite; die übrigen Schnitte lädt der Browser bei Bedarf."""
+        files = {
+            "festive": ["open-sans-400", "open-sans-600"],
+            "modern": ["open-sans-400", "roboto-700"],
+            "clear": ["source-sans-3-400", "source-sans-3-700"],
+            "elegant": ["source-sans-3-400", "crimson-pro-700"],
+            "readable": ["atkinson-hyperlegible-400", "atkinson-hyperlegible-700"],
+        }.get(self.style.get("font"), [])
         return [f"seite/schriften/{name}.woff2" for name in files]
 
     @property

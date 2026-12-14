@@ -89,6 +89,9 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    # ETag für Seiten: Beim erneuten Besuch genügt meist „unverändert“ (304, Leistung 14.12.2026);
+    # Vorschau und Wartung (no-store) bekommen keins
+    "django.middleware.http.ConditionalGetMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "seite.middleware.SecurityHeaders",
@@ -205,7 +208,7 @@ STATIC_URL = f"{BASE_PATH}/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        "BACKEND": "seite.speicher.Speicher"
         if not DEBUG
         else "django.contrib.staticfiles.storage.StaticFilesStorage"
     }

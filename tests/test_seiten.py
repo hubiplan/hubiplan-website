@@ -680,7 +680,8 @@ def test_ohne_social_media_kein_block(client, hubiplan):
     hubiplan.info["social"] = []
     html = text(client.get("/"))
     assert "Folgt uns" not in html
-    assert "sozial-symbole" not in html
+    # Nur das Markup prüfen: Das eingebettete Design-CSS nennt die Klasse auch
+    assert 'class="sozial-symbole"' not in html
 
 
 def test_dokumente(client, hubiplan):

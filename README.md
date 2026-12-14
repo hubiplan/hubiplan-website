@@ -89,8 +89,10 @@ Veröffentlichen.
   Favicon aus dem Wappen; **Schriften zur Auswahl** (Open Sans, Roboto, Source Sans 3, Crimson
   Pro, Oswald, Atkinson Hyperlegible, eine Fraktur und eine Schreibschrift), die auf der Seite
   selbst liegen (keine fremden Server); passt sich an Monitor, Tablet und Smartphone an
-- **Kurze Ladezeiten**: Bilder in passender Größe als AVIF oder WebP, komprimierte Stile und
-  Skripte (Brotli), Schriften werden vorgeladen, große Dokumente werden gestreamt; eigene
+- **Kurze Ladezeiten**: Bilder in passender Größe als AVIF oder WebP, verkleinerte und
+  komprimierte Stile und Skripte (Brotli), kleine Design-Stile direkt in der Seite, die zwei
+  wichtigsten Schriften werden vorgeladen, Seiten mit ETag (erneuter Besuch meist nur
+  „unverändert“), große Dokumente werden gestreamt; eigene
   Seiten holt der Browser schon beim Zeigen auf einen Link (Vorabladen ohne Skript in der
   Seite, die CSP bleibt unverändert)
 - **Barrierearm**: Farben gegen die jeweilige Fläche geprüft, Tastaturbedienung, markierter
