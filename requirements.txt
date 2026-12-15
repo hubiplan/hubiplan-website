@@ -1,8 +1,8 @@
 # Feste Fassungen mit Prüfsummen (Gesamtaudit 13.11. H-01): pip installiert nur genau diese
 # Dateien (--require-hashes im Dockerfile). Nach einer Änderung die Prüfsumme des Rades von
 # pypi.org eintragen, z. B. mit: pip download --no-deps PAKET==FASSUNG && pip hash DATEI
-Django==5.2.19 \
-    --hash=sha256:5965d974a5218a2b68a11dd1276434707f23886525c23f0598eccedaf4f4ca00
+Django==5.2.20 \
+    --hash=sha256:3b06f7a4843dea6bc14e33daf2044a40dc6df8c2105765ea03a29c64b61be0e0
 markdown-it-py==4.0.0 \
     --hash=sha256:87327c59b172c5011896038353a81343b6754500a08cd7a4973bb48c6d578147
 mdurl==0.1.2 \
