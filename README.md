@@ -248,3 +248,18 @@ Wer eine veränderte Fassung der Webseite öffentlich betreibt, muss ihren Quell
 derselben Lizenz zugänglich machen; die Fußzeile jeder Seite verlinkt dazu den Quellcode der
 laufenden Fassung. Lizenzen der Abhängigkeiten und der HestiaCP-Vorlagen (GPL-3.0):
 [docs/lizenzen.md](docs/lizenzen.md).
+
+### Haftung und Verantwortung des Betreibers
+
+HUBIplan-Website wird unentgeltlich und nicht kommerziell bereitgestellt. Der Herausgeber betreibt keine
+Instanz für andere und hat keinen Zugriff auf deren Daten. Wer HUBIplan-Website betreibt, ist dafür allein
+verantwortlich: Betrieb, Updates, Datensicherung und Sicherheit des Servers, die Verarbeitung im
+Auftrag der Vereine (Art. 28 DSGVO) sowie Impressum und Datenschutzerklärung. Ob Ergebnisse wie
+Beiträge, Zuwendungsbestätigungen, Steuer- oder Bankdateien stimmen, prüft der jeweilige Verein.
+Der Herausgeber haftet nur, soweit das Gesetz es zwingend vorschreibt, etwa bei Vorsatz und grober
+Fahrlässigkeit oder nach dem Produkthaftungsgesetz. Das ist keine Rechtsberatung.
+
+> **English:** HUBIplan-Website is provided free of charge and non-commercially. The publisher operates no
+> instance for others and has no access to their data. Whoever operates HUBIplan-Website is solely
+> responsible for operation, updates, backups, security, data processing on behalf of the clubs
+> and the legal notice. The publisher is liable only where the law makes it mandatory.
