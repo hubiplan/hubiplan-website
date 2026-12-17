@@ -8,10 +8,11 @@
 <ul class="mitgliedsarten">
 {% for a in arten %}<li><strong>{{ a.label }}</strong>{% if a.fee %} · {% blocktranslate with betrag=a.fee %}{{ betrag }} € im Jahr{% endblocktranslate %}{% endif %}{% if a.text %}<br><span class="klein">{{ a.text }}</span>{% endif %}</li>
 {% endfor %}</ul>{% endif %}
+{% if not beitraege %}<p>{% translate "Die Beiträge nennt dir der Vorstand gern." %} {% if contact_enabled %}<a href="{% url 'kontakt' %}">{% translate "Nachricht schreiben" %}</a>{% elif site.info.email %}<a href="mailto:{{ site.info.email }}">{{ site.info.email }}</a>{% else %}<a href="{% url 'impressum' %}">{% translate "Kontakt im Impressum" %}</a>{% endif %}</p>{% endif %}
 {% if lastschrift %}<p class="klein">{% translate "Der Beitrag lässt sich bequem per Lastschrift zahlen; das Mandat wird gleich im Antrag erteilt." %}</p>{% endif %}
-{# UX-Audit 16.11. WS-09/X-08: vor dem Wechsel in die Mitgliederverwaltung sagen, wohin es geht und wie lange es dauert #}
+{# UX-Audit 16.11. WS-09/X-08, UI-/UX-Audit 17.12. V-01: vor dem Wechsel sagen, wohin es geht und wie lange es dauert; ohne Vereinsnamen, der oft schon auf einen Punkt endet #}
 <div class="beitritt-weg">
-  <p id="beitritt-hinweis">{% blocktranslate with verein=site.info.name %}Der Antrag dauert etwa 5 Minuten. Dazu wechselt die Ansicht in den Mitgliederbereich von {{ verein }}.{% endblocktranslate %}</p>
+  <p id="beitritt-hinweis">{% translate "Der Antrag dauert etwa 5 Minuten. Er öffnet sich auf der Seite unserer Online-Vereinsverwaltung." %}</p>
   <p><a class="knopf" href="{{ formular|web_ziel }}" aria-describedby="beitritt-hinweis">{% translate "Antrag ausfüllen" %}</a></p>
 </div>
 {% if einheiten_links %}<h2>{% translate "Direkt bei einer Untereinheit" %}</h2>

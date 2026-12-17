@@ -283,7 +283,7 @@ def test_beitritt_kuendigt_wechsel_an(client, hubiplan):
     }
     html = hole(client, "/mitglied-werden/")
     assert "Der Antrag dauert etwa 5 Minuten." in html
-    assert "Mitgliederbereich von Schützenverein Musterdorf 1900" in html
+    assert "Er öffnet sich auf der Seite unserer Online-Vereinsverwaltung." in html
     assert 'aria-describedby="beitritt-hinweis">Antrag ausfüllen</a>' in html
     assert "Der Beitrag lässt sich bequem per Lastschrift zahlen" in html
 
