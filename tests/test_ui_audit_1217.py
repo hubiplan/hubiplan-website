@@ -44,3 +44,21 @@ def test_ohne_kontaktformular_impressum(client, hubiplan):
     html = hole(client, "/mitglied-werden/")
     assert "Die Beiträge nennt dir der Vorstand gern." in html
     assert "Kontakt im Impressum</a>" in html
+
+
+def test_vorstand_ueberschriften_ohne_sprung(client, hubiplan):
+    """V-03: Unter der h1 „Vorstand“ folgen die Personenkarten als h2, nicht als h3."""
+    import re
+
+    html = hole(client, "/vorstand/")
+    ebenen = [int(n) for n in re.findall(r"<h([1-6])[ >]", html.split("<main", 1)[-1])]
+    assert ebenen and ebenen[0] == 1
+    assert all(b - a <= 1 for a, b in zip(ebenen, ebenen[1:])), ebenen
+
+
+def test_fusslinks_mindestens_24_px():
+    """V-04: Impressum, Datenschutz und Co. im Fuß sind mindestens 24 px hoch."""
+    from pathlib import Path
+
+    css = (Path(__file__).resolve().parents[1] / "seite/static/seite/seite.css").read_text()
+    assert ".recht a { display: inline-block; min-height: 1.5rem;" in css

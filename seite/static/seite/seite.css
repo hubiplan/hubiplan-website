@@ -89,6 +89,8 @@ h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); margin-top: .3em; }
 /* Kleine Überschriften deutlich über dem Fließtext (17 px): h3 rund das 1,2-Fache (Webseite #103) */
 h2 { font-size: 1.45rem; }
 h3 { font-size: 1.25rem; margin-top: 0; }
+/* Personenkarten auf „Vorstand“ tragen h2 (Überschriftenfolge, UI-/UX-Audit 17.12. V-03), sehen aber aus wie h3 */
+.personenkarte > h2 { font-size: 1.25rem; margin-top: 0; }
 /* Tabellen in der Größe des Fließtexts (Webseite #98): Ergebnisse sind Inhalt, keine Nebensache */
 table { border-collapse: collapse; width: 100%; margin: .5rem 0 1rem; font-size: 1em; }
 th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--linie); vertical-align: top; }
@@ -307,6 +309,8 @@ body:not(.design-sidebar) .menue-breit .untermenue ul a:focus-visible {
 /* Volle Schriftfarbe: mit 85 % Deckkraft fiel kleine Schrift auf heller Vereinsfarbe unter 4,5 : 1 (UX-Audit WS-18) */
 .fuss .klein { color: inherit; margin: 0; }
 .sozial, .recht { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+/* Pflichtlinks im Fuß mindestens 24 px hoch, auch am Handy (WCAG 2.5.8, UI-/UX-Audit 17.12. V-04) */
+.recht a { display: inline-block; min-height: 1.5rem; padding-block: .125rem; }
 .fuss .klein { flex-basis: 100%; font-size: .8rem; }
 .fuss .mitglied { margin: 0; display: block; padding: 0; border-bottom: 0; }  /* nicht die Personenzeile .mitglied der Mitgliederlisten (Webseite #132) */
 
