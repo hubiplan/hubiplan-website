@@ -1,5 +1,7 @@
 """UI-/UX-Audit 17.12.2026: „Mitglied werden“ nennt den Weg und was es kostet (V-01)."""
 
+from itertools import pairwise
+
 from django.core.cache import cache
 
 
@@ -53,7 +55,7 @@ def test_vorstand_ueberschriften_ohne_sprung(client, hubiplan):
     html = hole(client, "/vorstand/")
     ebenen = [int(n) for n in re.findall(r"<h([1-6])[ >]", html.split("<main", 1)[-1])]
     assert ebenen and ebenen[0] == 1
-    assert all(b - a <= 1 for a, b in zip(ebenen, ebenen[1:])), ebenen
+    assert all(b - a <= 1 for a, b in pairwise(ebenen)), ebenen
 
 
 def test_fusslinks_mindestens_24_px():
