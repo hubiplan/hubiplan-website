@@ -294,6 +294,7 @@ def join(request, site: Site):
     form_url = data.get("form_url") or ""
     if not form_url.startswith(("https://", "http://")):
         raise api.NotFound()
+    arten = [a for a in data.get("types") or [] if isinstance(a, dict)]
     units = [
         {"name": u["name"], "url": f"{form_url}?einheit={int(u['id'])}"}
         for u in data.get("units") or []
@@ -305,7 +306,10 @@ def join(request, site: Site):
         site,
         {
             "einleitung": data.get("intro") or "",
-            "arten": data.get("types") or [],
+            "arten": arten,
+            # UI-/UX-Audit 17.12.2026 V-01: ohne Beitrag den Weg zum Vorstand zeigen
+            "beitraege": any(a.get("fee") for a in arten),
+            "contact_enabled": bool(site.block("contact")) and not site.maintenance,
             "lastschrift": data.get("sepa") in ("offer", "required"),
             "formular": form_url,
             "einheiten_links": units,

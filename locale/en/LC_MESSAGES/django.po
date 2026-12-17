@@ -683,11 +683,17 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Der Antrag dauert etwa 5 Minuten. Dazu wechselt die Ansicht in den "
-"Mitgliederbereich von %(verein)s."
+"Der Antrag dauert etwa 5 Minuten. Er öffnet sich auf der Seite unserer "
+"Online-Vereinsverwaltung."
 msgstr ""
-"The application takes about 5 minutes. For this you will switch to the "
-"members’ area of %(verein)s."
+"The application takes about 5 minutes. It opens on the page of our online "
+"club management."
+
+msgid "Die Beiträge nennt dir der Vorstand gern."
+msgstr "The board will gladly tell you the fees."
+
+msgid "Kontakt im Impressum"
+msgstr "Contact in the legal notice"
 
 msgid "Antrag ausfüllen"
 msgstr "Fill in the application"
