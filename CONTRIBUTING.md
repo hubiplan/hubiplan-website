@@ -36,6 +36,8 @@ Hinweise zum Stil:
   `ueberweisung`), **technische Begriffe englisch** (`view`, `serializer`, `cache`, `retry`).
   Das gilt für neue Namen; bestehende werden nicht eigens umbenannt, nur wenn ohnehin an der
   Stelle gearbeitet wird.
+- Fremde Dateien (Schriften, Bilder, übernommener Code) mit Rechteinhaber und Lizenz in
+  `REUSE.toml` eintragen; `reuse lint` prüft das (REUSE 3.3, Lizenztexte in `LICENSES/`).
 - Die Webseite liest nur die öffentliche Schnittstelle von HUBIplan, nie dessen Datenbank.
   Was öffentlich sein darf, entscheidet HUBIplan; Änderungen daran gehören nach
   [hubiplan](https://github.com/hubiplan/hubiplan).
