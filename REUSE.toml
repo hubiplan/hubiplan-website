@@ -1,0 +1,66 @@
+version = 1
+
+# Eigene Dateien: AGPL-3.0-or-later (README „Lizenz“). Fremde Dateien folgen darunter,
+# ihre Angaben gehen der Grundregel vor. Prüfen mit `reuse lint`.
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Ralf Philipsen (Philipsen EDV)"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Schriften der Vereinswebseite
+[[annotations]]
+path = ["seite/static/seite/schriften/atkinson-hyperlegible-*.woff2", "seite/static/seite/schriften/OFL-atkinson-hyperlegible.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2020 Braille Institute of America, Inc."
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["seite/static/seite/schriften/crimson-pro-*.woff2", "seite/static/seite/schriften/OFL-crimson-pro.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2018 The Crimson Pro Project Authors (https://github.com/Fonthausen/CrimsonPro)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["seite/static/seite/schriften/great-vibes-*.woff2", "seite/static/seite/schriften/OFL-great-vibes.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2010 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["seite/static/seite/schriften/open-sans-*.woff2", "seite/static/seite/schriften/OFL-open-sans.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans) OpenSans-Italic[wdth,wght].ttf: 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["seite/static/seite/schriften/oswald-*.woff2", "seite/static/seite/schriften/OFL-oswald.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["seite/static/seite/schriften/roboto-*.woff2", "seite/static/seite/schriften/OFL-roboto.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic) Roboto-Italic[wdth,wght].ttf: 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["seite/static/seite/schriften/source-sans-3-*.woff2", "seite/static/seite/schriften/OFL-source-sans-3.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries."
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["seite/static/seite/schriften/unifraktur-maguntia-*.woff2", "seite/static/seite/schriften/OFL-unifraktur-maguntia.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "(c) 2010, j. 'mach' wust, with Reserved Font Name UnifrakturMaguntia."
+SPDX-License-Identifier = "OFL-1.1"
+
+# Nach den Standardvorlagen von HestiaCP 1.9.4 (Änderungsvermerk im Dateikopf)
+[[annotations]]
+path = ["deploy/hestia/webseite-8111.tpl", "deploy/hestia/webseite-8111.stpl"]
+precedence = "override"
+SPDX-FileCopyrightText = ["HestiaCP-Mitwirkende (https://github.com/hestiacp/hestiacp)", "2026 Ralf Philipsen (Philipsen EDV)"]
+SPDX-License-Identifier = "GPL-3.0-only"
