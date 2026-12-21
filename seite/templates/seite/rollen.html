@@ -3,7 +3,7 @@
 {% for r in rollen %}
   <section class="karte personenkarte">
     <h{{ ebene|default:3 }}>{{ r.name }}</h{{ ebene|default:3 }}>
-    {% if r.vacant %}<p class="klein">{% translate "Zurzeit nicht besetzt." %}</p>{% else %}{% include "seite/personen.html" with personen=r.holders %}{% endif %}
+    {% if r.vacant %}<p class="klein">{% translate "Zurzeit nicht besetzt." %}</p>{% else %}{% include "seite/personen.html" with personen=r.holders amt=r.name %}{% endif %}
     {% if r.email %}<p><a href="mailto:{{ r.email }}">{{ r.email }}</a></p>{% endif %}
     {% if r.contact_form %}<p class="nachricht"><a class="knopf klein-knopf" href="{% url 'kontakt' %}?an={{ r.id }}">{% translate "Nachricht schreiben" %}</a></p>{% endif %}
   </section>

@@ -325,6 +325,9 @@ msgstr "Nothing here yet."
 msgid "Foto von %(name)s"
 msgstr "Photo of %(name)s"
 
+msgid "Kontakt speichern"
+msgstr "Save contact"
+
 #, python-format
 msgid "gegründet %(jahr)s"
 msgstr "founded %(jahr)s"

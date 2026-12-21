@@ -10,6 +10,7 @@
       {% if p.since and not ohne_datum %}<br><span class="klein">{% blocktranslate with jahr=p.since|nur_jahr %}seit {{ jahr }}{% endblocktranslate %}</span>{% endif %}
       {% if p.email %}<br><a href="mailto:{{ p.email }}">{{ p.email }}</a>{% endif %}
       {% if p.phone %}<br>{% with ziel=p.phone|tel %}{% if ziel %}<a href="tel:{{ ziel }}">{{ p.phone }}</a>{% else %}{{ p.phone }}{% endif %}{% endwith %}{% endif %}
+      {% if amt %}{% visitenkarte p amt site.info.name as karte %}{% if karte %}<br><a class="visitenkarte" href="{{ karte }}" download="{{ p.name|vcf_name }}">{% translate "Kontakt speichern" %}</a>{% endif %}{% endif %}
     </span>
   </li>
 {% endfor %}
