@@ -36,6 +36,7 @@ GEPRUEFT = {
     "d.url",  # Dokumente: site.local bzw. web_ziel in der Ansicht
     "h.url",  # Suche: _search_url (reverse())
     "webcal_url",  # auf der Webseite gebaut
+    "karte",  # {% visitenkarte %}: immer „data:text/vcard“, auf der Webseite gebaut
 }
 
 HREF = re.compile(r'href="\{\{\s*([^}|]+?)\s*(\|[^}]*)?\}\}"')
