@@ -1272,3 +1272,12 @@ msgstr "cancelled"
 
 msgid "Spiele am Wochenende"
 msgstr "Matches this weekend"
+
+msgid "Geschäftsstelle"
+msgstr "Office"
+
+msgid "Öffnungszeiten"
+msgstr "Opening hours"
+
+msgid "Nachricht an die Geschäftsstelle"
+msgstr "Message to the office"

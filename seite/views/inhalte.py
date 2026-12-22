@@ -256,20 +256,44 @@ def _contact_details(site: Site) -> dict | None:
     return details
 
 
+def _office(data: dict) -> dict | None:
+    """Geschäftsstelle aus HUBIplan (Funktionsadresse, Telefon, Öffnungszeiten, Mitarbeitende mit
+    Einwilligung); ältere Server liefern sie nicht."""
+    office = data.get("office")
+    if not isinstance(office, dict):
+        return None
+    phone = str(office.get("phone") or "").strip()
+    email = str(office.get("email") or "").strip()
+    tel = anzeige.tel(phone)
+    people = [
+        {"name": str(p["name"]), "activity": str(p.get("activity") or "")}
+        for p in office.get("people") or []
+        if isinstance(p, dict) and p.get("name")
+    ]
+    result = {
+        "phone": phone,
+        "tel": tel if len(tel) >= 4 else "",
+        "email": email if "@" in email else "",
+        "hours": str(office.get("hours") or "").strip(),
+        "recipient": str(office.get("recipient") or ""),
+        "people": people,
+    }
+    return result if any(result[k] for k in ("phone", "email", "hours", "people")) else None
+
+
 @require_GET
 @site_view()
 def contact(request, site: Site):
     if not site.block("contact"):
         raise api.NotFound()
     data = site.get("contact/", cached=False)
+    recipient = _contact_recipient(data.get("recipients") or [], request.GET.get("an", ""))
     response = _page(
         request,
         "seite/kontakt.html",
         site,
         {
-            "recipient": _contact_recipient(
-                data.get("recipients") or [], request.GET.get("an", "")
-            ),
+            "recipient": recipient,
             "challenge": data.get("challenge", {}),
             "post_url": f"{settings.HUBIPLAN_PUBLIC_URL}{api.PREFIX}{site.key}/contact/",
             # In der Vorschau über diese Seite senden: Der Vorschau-Schlüssel bleibt im
@@ -277,6 +301,7 @@ def contact(request, site: Site):
             "send_url": reverse("kontakt_senden") if site.is_preview else "",
             "kasten": _contact_box(site),
             "angaben": _contact_details(site),
+            "geschaeftsstelle": _office(data),
         },
     )
     response["Cache-Control"] = "private, no-store"

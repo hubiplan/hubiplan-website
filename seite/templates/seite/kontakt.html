@@ -4,7 +4,7 @@
 <h1>{% translate "Kontakt" as std %}{% baustein site "contact" std %}</h1>
 {# Webseite #137: Anrede wählbar (address=informal duzt), Kasten neben dem Formular aus HUBIplan #}
 {% if site.style.address == "informal" %}{% firstof "du" as anrede %}{% else %}{% firstof "sie" as anrede %}{% endif %}
-{% if kasten or angaben %}<div class="kontakt-spalten"><div class="kontakt-haupt">{% endif %}
+{% if geschaeftsstelle or kasten or angaben %}<div class="kontakt-spalten"><div class="kontakt-haupt">{% endif %}
 {% if recipient %}
 <form id="kontakt" class="formular" method="post" action="{{ post_url }}" novalidate
       data-ziel="{{ post_url }}" data-token="{{ challenge.token }}" data-salz="{{ challenge.salt }}"
@@ -43,13 +43,26 @@
 {% else %}
 <p>{% translate "Das Kontaktformular ist gerade nicht verfügbar." %}{% if site.info.email %} {% if anrede == "du" %}{% translate "Schreib uns gern an" %}{% else %}{% translate "Schreiben Sie uns gern an" %}{% endif %} <a href="mailto:{{ site.info.email }}">{{ site.info.email }}</a>.{% endif %}</p>
 {% endif %}
-{% if kasten %}</div>
+{% if geschaeftsstelle or kasten or angaben %}</div>
+<div class="kontakt-seite">
+{% if geschaeftsstelle %}
+<aside class="kontakt-kasten kontakt-angaben" aria-labelledby="kontakt-geschaeftsstelle-titel">
+  <h2 id="kontakt-geschaeftsstelle-titel">{% translate "Geschäftsstelle" %}</h2>
+  <dl>
+  {% if geschaeftsstelle.hours %}<dt>{% translate "Öffnungszeiten" %}</dt><dd>{{ geschaeftsstelle.hours|linebreaksbr }}</dd>{% endif %}
+  {% if geschaeftsstelle.phone %}<dt>{% translate "Telefon" %}</dt><dd>{% if geschaeftsstelle.tel %}<a href="tel:{{ geschaeftsstelle.tel }}">{{ geschaeftsstelle.phone }}</a>{% else %}{{ geschaeftsstelle.phone }}{% endif %}</dd>{% endif %}
+  {% if geschaeftsstelle.email %}<dt>{% translate "E-Mail" %}</dt><dd><a href="mailto:{{ geschaeftsstelle.email }}">{{ geschaeftsstelle.email }}</a></dd>{% endif %}
+  {% for p in geschaeftsstelle.people %}<dt>{{ p.name }}</dt><dd>{{ p.activity }}</dd>{% endfor %}
+  </dl>
+  {% if geschaeftsstelle.recipient and geschaeftsstelle.recipient != recipient.id %}<p><a href="{% url 'kontakt' %}?an={{ geschaeftsstelle.recipient|urlencode }}#kontakt">{% translate "Nachricht an die Geschäftsstelle" %}</a></p>{% endif %}
+</aside>
+{% endif %}
+{% if kasten %}
 <aside class="kontakt-kasten"{% if kasten.title %} aria-labelledby="kontakt-kasten-titel"{% endif %}>
   {% if kasten.title %}<h2 id="kontakt-kasten-titel">{{ kasten.title }}</h2>{% endif %}
   {{ kasten.html }}
 </aside>
-</div>
-{% elif angaben %}</div>
+{% elif angaben %}
 {# UX-Audit 16.11. WS-13: zweiter Kontaktweg aus den Vereinsdaten, wenn kein eigener Kasten gepflegt ist #}
 <aside class="kontakt-kasten kontakt-angaben" aria-labelledby="kontakt-angaben-titel">
   <h2 id="kontakt-angaben-titel">{% translate "Weitere Wege zu uns" %}</h2>
@@ -59,6 +72,8 @@
   {% if angaben.email %}<dt>{% translate "E-Mail" %}</dt><dd><a href="mailto:{{ angaben.email }}">{{ angaben.email }}</a></dd>{% endif %}
   </dl>
 </aside>
+{% endif %}
+</div>
 </div>
 {% endif %}
 {% endblock %}

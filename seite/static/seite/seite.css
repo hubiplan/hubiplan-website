@@ -449,6 +449,7 @@ figcaption { font-size: .88rem; color: var(--text-leise); margin-top: .3rem; }
 /* Kontaktseite mit Kasten daneben (Grundform; stil.css färbt den Kasten wie die Datumsfelder) */
 .kontakt-spalten { display: grid; gap: 2rem; align-items: start; }
 @media (min-width: 52rem) { .kontakt-spalten { grid-template-columns: minmax(0, 1fr) 340px; } }
+.kontakt-seite { display: grid; gap: 1.2rem; }
 .kontakt-kasten { padding: 1.2rem 1.4rem; background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--rund); }
 .kontakt-kasten h2 { margin-top: 0; }
 .kontakt-angaben address { font-style: normal; margin: 0 0 .8rem; }
