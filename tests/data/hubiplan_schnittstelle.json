@@ -1213,6 +1213,20 @@
     "salt": "text",
     "token": "text"
    },
+   "office": {
+    "?": "null",
+    "email": "text",
+    "hours": "text",
+    "name": "text",
+    "people": [
+     {
+      "activity": "text",
+      "name": "text"
+     }
+    ],
+    "phone": "text",
+    "recipient": "text"
+   },
    "recipients": [
     {
      "id": "text",

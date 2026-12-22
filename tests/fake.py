@@ -474,6 +474,8 @@ def _ohne_volltext(post: dict) -> dict:
 class FakeHubiplan:
     info: dict = field(default_factory=site_info)
     maintenance: bool = False
+    # Geschäftsstelle auf der Kontaktseite (contact/), sonst None
+    office: dict | str | None = None
     preview_session: str = "sitzung-1234567890"
     # Vereinsadressen, die HUBIplan mit der Vorschau meldet (Issue #729)
     frame_origins: list = field(default_factory=list)
@@ -675,7 +677,13 @@ class FakeHubiplan:
                 "recipients": [
                     {"id": "allgemein", "name": "Verein (allgemein)"},
                     {"id": "r1" * 10, "name": "1. Vorsitzender"},
+                    *(
+                        [{"id": "geschaeftsstelle", "name": "Geschäftsstelle"}]
+                        if self.office
+                        else []
+                    ),
                 ],
+                "office": self.office,
                 "challenge": {
                     "token": "tok",
                     "salt": "salz",
